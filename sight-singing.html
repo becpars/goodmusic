@@ -1,0 +1,2240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sight Singing for Dummies</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=Noto+Music&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Apply a saved light/dark choice before the page paints (shared with the blog)
+    try {
+      const saved = localStorage.getItem('theme');
+      if (saved) document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style>
+    /* Same palette as the blog: soft light mode, optional dark mode */
+    :root {
+      --note: #5e8a68;   /* soft green: your voice's floating note (and the mic when it's on) */
+      --treble-note: #7a649a;   /* soft purple: the treble clef's range */
+      --key-white: #fffdf8;
+      --key-black: #3b4560;
+      --key-edge: rgba(86, 95, 117, 0.35);
+      --lit-white: #cbbfdd;   /* lit treble keys: pale purple whites, deeper purple blacks */
+      --lit-black: #5f4b80;
+      --bass-note: #c47a3a;   /* soft orange: the bass clef's range */
+      --bass-lit-white: #ecc6a0;
+      --bass-lit-black: #a8622c;
+      --text: #565f75;
+      --muted: #838a9d;
+      --bg: #f1ebe1;
+      --accent: #3b4560;
+      --rule: rgba(86, 95, 117, 0.15);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --note: #93b89b;
+      --treble-note: #b3a2d1;
+      --key-white: #bdb6aa;
+      --key-black: #141925;
+      --key-edge: rgba(20, 25, 37, 0.6);
+      --lit-white: #a796c6;
+      --lit-black: #66548a;
+      --bass-note: #d9a066;
+      --bass-lit-white: #d4a272;
+      --bass-lit-black: #9a6636;
+      --text: #b2ab9f;
+      --muted: #7f889c;
+      --bg: #252c3c;
+      --accent: #cfc8bb;
+      --rule: rgba(178, 171, 159, 0.12);
+    }
+
+    /* Plain page: no cloud background, everything in one scrolling column */
+    body {
+      background: var(--bg);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    a {
+      color: var(--text);
+    }
+
+    a.back {
+      font-family: "IBM Plex Mono", "Courier New", monospace;
+      font-size: 13px;
+    }
+
+    .theme-toggle,
+    .theme-toggle:hover,
+    .theme-toggle:focus,
+    .theme-toggle:active {
+      position: absolute;
+      top: 2.6rem;
+      right: 1.5rem;
+      margin: 0;
+      padding: 0.25rem 0.5rem;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .theme-toggle:hover {
+      color: var(--accent);
+    }
+
+    .wrap {
+      position: relative;
+      left: auto;
+      top: auto;
+      transform: none;
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 0;
+      text-align: left;
+    }
+
+    .page {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 1.5rem 1.5rem 5rem;
+      font-family: "IBM Plex Mono", "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .page h2 {
+      margin: 0 0 1rem;
+    }
+
+    .page p {
+      margin: 0 0 1.1rem;
+    }
+
+    .lesson {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 3rem;
+    }
+
+    .choices {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 2.5rem;
+    }
+
+    .keep-going { opacity: 0; visibility: hidden; transition: opacity 0.8s ease, visibility 0s linear 0.8s; }
+    .keep-going.shown { opacity: 1; visibility: visible; transition: opacity 0.8s ease; }
+
+    /* the mic and "next" fade away once we move on */
+    .going { opacity: 0; transition: opacity 0.5s ease; pointer-events: none; }
+    .gone { display: none !important; }
+
+    /* ---------- first screen: grand staff + your voice ---------- */
+    .grand {
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+    }
+    .grand .lines line,
+    .grand .ledgers line,
+    .grand .barline { stroke: var(--text); stroke-width: 1.2; }
+    .grand .brace { fill: none; stroke: var(--text); stroke-width: 2.4; stroke-linecap: round; }
+    .grand .clef { font-family: "Noto Music", serif; fill: var(--text); }
+    .grand .treble-art { fill: var(--text); }
+    .grand .head { fill: var(--note); }
+    .grand .hole { fill: var(--bg); }
+    .grand #voice { opacity: 0; transition: opacity 0.25s ease; }
+    .grand #voice.on { opacity: 1; }
+    .grand .ledgers { opacity: 0; transition: opacity 0.25s ease; }
+    .grand .ledgers.on { opacity: 1; }
+
+    /* after "next": arrows naming the two clefs */
+    .grand text.label { font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 13px; fill: var(--text); }
+    .grand .arrow { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-linecap: round; }
+    .grand .arrowhead { fill: var(--muted); }
+    .grand .tour { opacity: 0; transition: opacity 0.8s ease; }
+    .grand.touring .tour { opacity: 1; }
+
+    /* the two ranges: orange G2 → middle C (bass), green middle C → F5 (treble) */
+    .grand .demo-ledger { stroke: var(--text); stroke-width: 1.2; opacity: 0; transition: opacity 0.4s ease; }
+    .grand .demo-ledger.shown { opacity: 1; }
+    .grand text.aside { font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 10px; fill: var(--muted); }
+    .grand .fade { opacity: 0; transition: opacity 0.8s ease; }
+    .grand .pop { opacity: 0; transform: scale(0.4); transform-box: fill-box; transform-origin: center; transition: opacity 0.5s ease-out, transform 0.5s ease-out; }
+    .grand .bass-range .head { fill: var(--bass-note); }
+    .grand .leap { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .grand .bass-range .leap { stroke: var(--bass-note); }
+    .grand .treble-range .leap { stroke: var(--treble-note); }
+    .grand .treble-range .head { fill: var(--treble-note); }
+    .grand .shown { opacity: 1; transform: scale(1); }
+    .grand .drawn { stroke-dashoffset: 0; }
+
+
+    /* the piano slides open under the note */
+    .piano-area {
+      display: grid;
+      grid-template-rows: 0fr;
+      width: 100%;
+      max-width: 560px;
+      opacity: 0;
+      transition: grid-template-rows 0.7s ease, opacity 0.5s ease 0.2s;
+    }
+    .piano-area > div { overflow: hidden; min-height: 0; }
+    .piano-area.open { grid-template-rows: 1fr; opacity: 1; }
+    .piano { display: block; width: 100%; height: auto; margin-top: 1.5rem; }
+    .piano rect { transition: fill 0.25s ease; }
+    .piano .white { fill: var(--key-white); stroke: var(--key-edge); stroke-width: 1; }
+    .piano .black { fill: var(--key-black); }
+    .piano .white.bass { fill: var(--bass-lit-white); }
+    .piano .black.bass { fill: var(--bass-lit-black); }
+    .piano .white.treble { fill: var(--lit-white); }
+    .piano .black.treble { fill: var(--lit-black); }
+    .piano .white.both { fill: url(#c4-both); }   /* middle C belongs to both clefs: orange and green stripes over the whole key */
+    .piano .both-bass { fill: var(--bass-lit-white); }
+    .piano .both-treble { fill: var(--lit-white); }
+    .piano .key-label { font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 9px; fill: var(--muted); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .piano-area, .piano rect, .grand .pop, .grand .tour, .grand .demo-ledger, .going { transition: none !important; }
+      .grand .leap { transition: none !important; }
+    }
+
+    /* the prompt under the staff: fades between steps */
+    .sing-hint {
+      min-height: 2.6rem;
+      margin: 0.5rem 0 0;
+      text-align: center;
+      transition: opacity 0.5s ease;
+    }
+    .sing-hint.fading { opacity: 0; }
+    .sing-hint .main { margin: 0; font-size: 13px; color: var(--text); }
+    .sing-hint .sub { margin: 0.35rem 0 0; font-size: 11px; color: var(--muted); }
+
+    /* the big round mic button */
+    #mic,
+    #mic:hover,
+    #mic:focus,
+    #mic:active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      margin: 1.5rem auto 0;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--muted);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.15s ease;
+    }
+    #mic:hover { transform: scale(1.05); border-color: var(--text); }
+    #mic.on { background: var(--note); border-color: var(--note); color: var(--bg); }
+    #mic svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+
+    /* reset the site-wide button style for these quiet buttons */
+    .choices button,
+    .choices button:hover,
+    .choices button:focus,
+    .choices button:active {
+      font-family: "IBM Plex Mono", "Courier New", monospace;
+      font-size: 12px;
+      margin: 0;
+      padding: 0.45rem 0.9rem;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .choices button:hover {
+      border-color: var(--muted);
+      color: var(--accent);
+    }
+
+    /* ---------- side quest: every clef on the whole range of human hearing ---------- */
+    .clef-map[hidden],
+    .lesson[hidden] { display: none; }
+    .clef-map { display: flex; flex-direction: column; align-items: center; padding-top: 1rem; }
+    .clef-map .back-to-staff,
+    .clef-map .back-to-staff:hover,
+    .clef-map .back-to-staff:focus,
+    .clef-map .back-to-staff:active {
+      align-self: flex-start;
+      font-family: inherit;
+      font-size: 12px;
+      margin: 0 0 1.5rem;
+      padding: 0;
+      color: var(--muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+    .clef-map .back-to-staff:hover { color: var(--accent); }
+    .clef-map h2 { font-size: 14px; font-weight: 600; margin: 0 0 0.3rem; color: var(--accent); text-align: center; }
+    .clef-chart { width: 100%; margin: 0 0 1.2rem; text-align: center; }
+    .clef-chart img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; opacity: 0.85; }   /* white paper melts into the page */
+    :root[data-theme="dark"] .clef-chart img { filter: invert(1) brightness(0.8); mix-blend-mode: screen; }   /* light ink on the dark page */
+    .clef-families { display: block; width: 100%; height: auto; margin-bottom: 2px; }
+    .clef-families text { font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 24px; text-anchor: middle; }
+    .clef-families path { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .clef-families .fam-g text { fill: var(--treble-note); } .clef-families .fam-g path { stroke: var(--treble-note); }
+    .clef-families .fam-c text { fill: #6f87a8; }            .clef-families .fam-c path { stroke: #6f87a8; }
+    .clef-families .fam-f text { fill: var(--bass-note); }   .clef-families .fam-f path { stroke: var(--bass-note); }
+
+    .chart-wrap { position: relative; }
+    .clef-hover { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .clef-hover .zone { fill: transparent; cursor: pointer; }
+    .clef-hover .glow { stroke-width: 5; stroke-linecap: round; opacity: 0; transition: opacity 0.25s ease; pointer-events: none; }
+    .clef-hover .note-name { font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 22px; opacity: 0; transition: opacity 0.25s ease; pointer-events: none; }
+    .clef-hover .fam-g .glow { stroke: var(--treble-note); } .clef-hover .fam-g .note-name { fill: var(--treble-note); }
+    .clef-hover .fam-c .glow { stroke: #6f87a8; }            .clef-hover .fam-c .note-name { fill: #6f87a8; }
+    .clef-hover .fam-f .glow { stroke: var(--bass-note); }   .clef-hover .fam-f .note-name { fill: var(--bass-note); }
+    .clef-hover .fam-g { color: var(--treble-note); } .clef-hover .fam-c { color: #6f87a8; } .clef-hover .fam-f { color: var(--bass-note); }   /* for the glow */
+    .clef-hover .on .glow { opacity: 1; animation: line-glow 1.2s ease-in-out infinite alternate; }
+    .clef-hover .on .note-name { opacity: 1; }
+    @keyframes line-glow {
+      from { filter: drop-shadow(0 0 2px currentColor); stroke-opacity: 0.75; }
+      to { filter: drop-shadow(0 0 9px currentColor); stroke-opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) { .clef-hover .on .glow { animation: none; } }
+
+    /* two buttons that lead nowhere, with a running tally of everyone who's ever clicked them */
+    .vote { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin: 0 0 1.5rem; }
+    .vote-option { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
+    .vote button,
+    .vote button:hover,
+    .vote button:focus,
+    .vote button:active {
+      font-family: inherit;
+      font-size: 12px;
+      margin: 0;
+      padding: 0.45rem 0.9rem;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .vote button:hover { border-color: var(--muted); color: var(--accent); }
+    .vote button.picked { border-color: var(--text); }
+    .vote-count { font-size: 10px; color: var(--muted); min-height: 1em; }
+
+    /* the tenor clef aside: tucked down and to the right of the paragraph */
+    .tenor-note { display: flex; align-items: center; gap: 0.9rem; align-self: flex-end; max-width: 380px; margin: -0.5rem 0 2rem; }
+    .tenor-note p { margin: 0; font-size: 12px; color: var(--muted); }
+    .tenor-clef { flex: 0 0 72px; height: auto; }
+    .tenor-clef .lines line { stroke: var(--text); stroke-width: 1; }
+    .tenor-clef .clef { font-family: "Noto Music", serif; fill: var(--text); }
+    .tenor-clef .eight { font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 14px; fill: var(--text); }
+
+    .clef-chart figcaption { font-size: 10px; color: var(--muted); margin-top: 0.3rem; text-align: right; }
+    .clef-chart figcaption a { color: var(--muted); }
+    .clef-map .lede { font-size: 12px; color: var(--muted); margin: 0 0 1.5rem; text-align: center; max-width: 440px; }
+    .spread { width: 100%; max-width: 560px; height: auto; }
+    .spread text { font-family: "IBM Plex Mono", "Courier New", monospace; fill: var(--text); }
+    .spread .white { fill: var(--key-white); stroke: var(--key-edge); stroke-width: 1; }
+    .spread .black { fill: var(--key-black); }
+    .spread .c-label { font-size: 9px; fill: var(--muted); }
+    .spread .c-label.middle { fill: var(--text); }
+    .spread .bracket { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .spread .fam-g .bracket { stroke: var(--treble-note); }
+    .spread .fam-c .bracket { stroke: #6f87a8; }
+    .spread .fam-f .bracket { stroke: var(--bass-note); }
+    .spread .fam-g text { fill: var(--treble-note); }
+    .spread .fam-c text { fill: #6f87a8; }
+    .spread .fam-f text { fill: var(--bass-note); }
+    .spread .b-label { font-size: 10px; }
+    .spread .glyph { font-family: "Noto Music", serif; }
+    .spread .family { font-size: 10px; fill: var(--muted); }
+    .spread .detail { font-size: 10px; fill: var(--muted); }
+    .spread .perc { fill: var(--text); }
+
+    /* ---------- "great, let's keep going": one staff, three clefs ---------- */
+    .fresh-row { display: flex; align-items: center; gap: 1.25rem; width: 100%; max-width: 940px; padding-top: 2rem; }
+    .page.fresh { max-width: 1000px; }   /* room for a whole song across the staff */
+    .clef-switch { display: flex; flex-direction: column; gap: 0.4rem; flex: none; }
+    .clef-switch button,
+    .clef-switch button:hover,
+    .clef-switch button:focus,
+    .clef-switch button:active {
+      font-family: "IBM Plex Mono", "Courier New", monospace;
+      font-size: 11px;
+      margin: 0;
+      padding: 0.35rem 0.7rem;
+      text-align: left;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .clef-switch button:hover { border-color: var(--muted); color: var(--accent); }
+    .clef-switch button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+    .one-staff { flex: 1; min-width: 0; height: auto; }
+    .one-staff .lines line { stroke: var(--text); stroke-width: 1.2; }
+    .one-staff .clef { font-family: "Noto Music", serif; fill: var(--text); }
+    .one-staff .eight { font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 15px; fill: var(--text); }
+    .one-staff .clef-art { transition: opacity 0.25s ease; }
+    .one-staff .clef-art.swapping { opacity: 0; }
+    .one-staff .tenor-art,
+    .one-staff .treble-art,
+    .tenor-clef .tenor-art { fill: var(--text); }
+    .one-staff .ledgers line { stroke: var(--text); stroke-width: 1.2; }
+    .one-staff .voice { opacity: 0; transition: opacity 0.25s ease; }
+    .one-staff .voice.on { opacity: 1; }
+    .one-staff .voice .head { fill: var(--note); }
+    .one-staff .voice .hole { fill: var(--bg); }
+    .fresh-row { flex-wrap: wrap; }
+    .fresh-title { font-size: 14px; font-weight: 600; color: var(--accent); margin: 1rem 0 0; text-align: center; }
+    .one-staff .step-note { transition: transform 0.18s ease; cursor: pointer; }
+    .one-staff .step-note .head { fill: var(--text); }
+    .one-staff .step-note .hole { fill: var(--bg); }
+    .one-staff .step-ledgers line { stroke: var(--text); stroke-width: 1.2; }
+    .one-staff .note-label { font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 11px; fill: var(--muted); opacity: 0; transition: opacity 0.2s ease; }
+    .one-staff .step-note.on-c .note-label { opacity: 1; }
+    .real-lyrics { flex-basis: 100%; display: flex; justify-content: center; margin-top: 0.75rem; min-height: 1.9rem; }
+    .real-lyrics button,
+    .real-lyrics button:hover,
+    .real-lyrics button:focus,
+    .real-lyrics button:active {
+      font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 11px; margin: 0; padding: 0.3rem 0.7rem;
+      color: var(--text); background: transparent; border: 1px dashed var(--muted); border-radius: 6px; cursor: pointer;
+      opacity: 0; visibility: hidden; transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+    }
+    .real-lyrics button.shown { opacity: 1; visibility: visible; transition: opacity 0.5s ease; }
+    .real-lyrics button:hover { border-color: var(--text); color: var(--accent); }
+    .song-choices { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1.5rem; }
+    .song-choices button,
+    .song-choices button:hover,
+    .song-choices button:focus,
+    .song-choices button:active {
+      font-family: "IBM Plex Mono", "Courier New", monospace;
+      font-size: 11px;
+      margin: 0;
+      padding: 0.35rem 0.75rem;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .song-choices button:hover { border-color: var(--muted); color: var(--accent); }
+    .song-choices .row-break { flex-basis: 100%; height: 0; }   /* the mystery melodies get their own line */
+    .song-choices button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+    .one-staff .song .n { opacity: 0; transform: translateY(-4px); transition: opacity 0.25s ease, transform 0.25s ease; }
+    .one-staff .song .n.in { opacity: 1; transform: none; cursor: pointer; }
+    .one-staff .song .n.now .head,
+    .one-staff .song .n.now .dot { fill: var(--note); }
+    .one-staff .song .head,
+    .one-staff .song .dot,
+    .one-staff .song .beam { fill: var(--text); }
+    .one-staff .song .hole { fill: var(--bg); }
+    .one-staff .song .ledger,
+    .one-staff .song .bar { stroke: var(--text); stroke-width: 1.2; }
+    .one-staff .song .bar.thick { stroke-width: 4; }
+    .one-staff .song .stem { stroke: var(--text); stroke-width: 1.3; }
+    .one-staff .song .flag { fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; }
+    .one-staff .song .jump { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-linecap: round; }
+    .jump-head { fill: var(--muted); }
+    .shared-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .one-staff .song .jump-label { font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 11px; fill: var(--text); text-anchor: middle; }
+    .one-staff .start-hint { font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 12px; fill: var(--muted); opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
+    .one-staff.has-song .start-hint { opacity: 1; }
+    /* hovering the time signature explains it */
+    .one-staff .ts-zone { fill: transparent; cursor: help; }
+    .one-staff .ts-part:hover .time { fill: var(--accent); }
+    .one-staff .ts-tip { font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 12px; fill: var(--text); opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }
+    .one-staff .ts-tip text { font-family: inherit; font-size: inherit; fill: inherit; }
+    .one-staff .ts-part:hover .ts-tip { opacity: 1; }
+    .one-staff .tip-note { fill: var(--text); }
+    .one-staff .tip-note.open { fill: var(--bg); stroke: var(--text); stroke-width: 1.4; }
+    .one-staff .tip-stem, .one-staff .tip-flag { stroke: var(--text); stroke-width: 1.3; fill: none; }
+    /* while explaining, the starting-pitch hint steps aside */
+    .one-staff:has(.ts-part:hover) .start-hint { opacity: 0; }
+    .one-staff .song .time { font-family: "Times New Roman", Times, serif; font-variant-numeric: lining-nums; font-size: 30px; font-weight: 700; fill: var(--text); text-anchor: middle; }
+    .one-staff .song .lyric { font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 10.5px; fill: var(--muted); text-anchor: middle; }
+    .one-staff .step-note.away,
+    .one-staff .step-ledgers.away { opacity: 0; pointer-events: none; }
+    .one-staff .step-ledgers { transition: opacity 0.2s ease; }
+    .step-buttons { display: flex; flex-direction: column; gap: 0.4rem; flex: none; }
+    .step-buttons button,
+    .step-buttons button:hover,
+    .step-buttons button:focus,
+    .step-buttons button:active {
+      width: 34px;
+      height: 34px;
+      margin: 0;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .step-buttons button:hover { border-color: var(--muted); color: var(--accent); }
+    .step-buttons button:active { transform: translateY(1px); }
+    .step-buttons .sound-btn,
+    .step-buttons .sound-btn:hover,
+    .step-buttons .sound-btn:focus,
+    .step-buttons .sound-btn:active { border-radius: 50%; margin-top: 0.6rem; display: flex; align-items: center; justify-content: center; }
+    .sound-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .sound-btn .waves { display: none; }
+    .sound-btn[aria-pressed="true"] .waves { display: inline; }
+    .sound-btn[aria-pressed="true"] .mute { display: none; }
+    .step-buttons .sound-btn[aria-pressed="true"] { border-color: var(--text); }
+    .fresh-mic { flex-basis: 100%; display: flex; justify-content: center; }
+
+    /* ---------- side quest: time signatures ---------- */
+    .time-page[hidden] { display: none; }
+    .time-page { max-width: 1000px; display: flex; flex-direction: column; align-items: center; padding-top: 1rem; }
+    .time-page .back-to-staff,
+    .time-page .back-to-staff:hover,
+    .time-page .back-to-staff:focus,
+    .time-page .back-to-staff:active {
+      align-self: flex-start; font-family: inherit; font-size: 12px; margin: 0 0 1.5rem; padding: 0;
+      color: var(--muted); background: none; border: none; cursor: pointer;
+    }
+    .time-page .back-to-staff:hover { color: var(--accent); }
+    .ts-explain { width: 100%; max-width: 760px; height: auto; margin-top: 1rem; overflow: visible; }
+    .ts-explain .lines line,
+    .ts-explain .barline { stroke: var(--text); stroke-width: 1.2; }
+    .ts-explain .treble-art { fill: var(--text); }
+    .ts-explain .big-num { font-family: "Times New Roman", Times, serif; font-variant-numeric: lining-nums; font-size: 54px; font-weight: 700; fill: var(--text); text-anchor: middle; }
+    .ts-explain .pointer { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-linecap: round; }
+    .ts-explain .pointer-label { font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 14px; fill: var(--text); }
+    .ts-explain .per { fill: var(--muted); }
+    .ts-explain .bar-word { fill: var(--accent); text-decoration: underline dotted; cursor: help; }
+    .ts-explain .note-word { fill: var(--accent); text-decoration: underline dotted; cursor: help; }
+    /* the basket of quarter notes */
+    .ts-explain .basket { cursor: grab; touch-action: none; }
+    .ts-explain .basket:focus { outline: none; }
+    .ts-explain .basket-notes ellipse { fill: var(--text); }
+    .ts-explain .basket-notes line { stroke: var(--text); stroke-width: 1.6; }
+    .ts-explain .basket-body { fill: #c9a476; stroke: #8f6b43; stroke-width: 1.4; }
+    .ts-explain .basket-weave { fill: none; stroke: #8f6b43; stroke-width: 1; opacity: 0.6; }
+    .ts-explain .basket-rim { stroke: #8f6b43; stroke-width: 5; stroke-linecap: round; }
+    .ts-explain .basket-handle { fill: none; stroke: #8f6b43; stroke-width: 3; stroke-linecap: round; }
+    .ts-explain .basket.over .basket-body { fill: #d6b388; }
+    .ts-explain .basket-hint { font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 11px; fill: var(--muted); }
+    .ts-explain .q-note { cursor: grab; touch-action: none; }
+    .ts-explain .q-note ellipse { fill: var(--text); }
+    .ts-explain .q-note line { stroke: var(--text); stroke-width: 1.6; }
+    .ts-explain .q-note .hit { fill: transparent; }
+    .ts-explain .carried .q-note { cursor: grabbing; opacity: 0.85; }
+    .ts-explain .carried .q-note.loose { opacity: 0.45; }
+    .ts-explain .q-note.landed ellipse { animation: note-land 0.35s ease; }
+    @keyframes note-land { from { fill: var(--note); } }
+
+    /* hover "what kind of note": a bubble of note values */
+    .time-page { position: relative; }
+    .note-bubble {
+      position: absolute; z-index: 5; padding: 0.7rem 0.9rem; border: 1px solid var(--rule); border-radius: 10px;
+      background: var(--bg); box-shadow: 0 6px 20px rgba(26, 39, 68, 0.12);
+      font-size: 12px; color: var(--text); white-space: nowrap;
+      opacity: 0; visibility: hidden; transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s; pointer-events: none;
+    }
+    .note-bubble.open { opacity: 1; visibility: visible; transform: none; transition: opacity 0.2s ease, transform 0.2s ease; }
+    .note-bubble::before {   /* little tail pointing up at the words */
+      content: ''; position: absolute; top: -6px; left: 28px; width: 10px; height: 10px; background: var(--bg);
+      border-left: 1px solid var(--rule); border-top: 1px solid var(--rule); transform: rotate(45deg);
+    }
+    .note-bubble { display: grid; grid-template-columns: auto auto; column-gap: 0.8rem; row-gap: 0.75rem; align-items: center; }
+    .note-bubble.open { display: grid; }
+    .nb-row { display: contents; }   /* the words and the pictures each line up in their own column */
+    .nb-row .note-icon { width: 14px; height: 22px; flex: none; }
+    .note-icon .fill { fill: var(--text); }
+    .note-icon .open { fill: none; stroke: var(--text); stroke-width: 1.4; }
+    .note-icon .line { stroke: var(--text); stroke-width: 1.3; fill: none; }
+    .nb-text { display: inline-flex; align-items: center; gap: 0.45em; }
+    /* a fraction written the musical way: one number over the other */
+    .frac { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; font-size: 0.85em; }
+    .frac .over { border-bottom: 1px solid currentColor; padding: 0 0.15em 0.1em; }
+    .frac .under { padding: 0.1em 0.15em 0; }
+
+    /* hover "bar": bracket the two bars */
+    .ts-explain .bar-show { opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
+    .ts-explain.showing-bars .bar-show { opacity: 1; }
+    .ts-explain .bar-tint { fill: var(--treble-note); opacity: 0.1; }
+    .ts-explain .bar-bracket { fill: none; stroke: var(--treble-note); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .ts-explain .bar-label { font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 12px; fill: var(--treble-note); text-anchor: middle; }
+
+    /* ---------- the journey map: a little map button, and an overlay charting the "pages" ---------- */
+    .map-btn,
+    .map-btn:hover,
+    .map-btn:focus,
+    .map-btn:active {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      margin: 0;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--rule);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .map-btn:hover { border-color: var(--muted); transform: scale(1.06); }
+    .map-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+
+    /* everything else melts into the background while the map is open */
+    body > *:not(.journey):not(.map-btn):not(script) { transition: opacity 0.6s ease, filter 0.6s ease; }
+    body.mapping > *:not(.journey):not(.map-btn):not(script) { opacity: 0.12; filter: blur(2px); pointer-events: none; }
+
+    .journey {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+    }
+    body.mapping .journey { opacity: 1; visibility: visible; transition: opacity 0.6s ease 0.15s; }
+    .journey-inner { width: 100%; max-width: 760px; font-family: "IBM Plex Mono", "Courier New", monospace; }
+    .journey h2 { font-size: 13px; font-weight: 400; margin: 0 0 1rem; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+    .journey svg { display: block; width: 100%; height: auto; }
+    .journey text { font-family: "IBM Plex Mono", "Courier New", monospace; fill: var(--text); }
+    .journey .node rect { fill: var(--bg); stroke: var(--muted); stroke-width: 1.2; }
+    .journey .node text { font-size: 12px; }
+    .journey .node .sub { font-size: 9.5px; fill: var(--muted); }
+    .journey .node { cursor: pointer; }
+    .journey .node rect { transition: stroke 0.2s ease, fill 0.2s ease; }
+    .journey .node:hover rect { stroke: var(--text); fill: var(--tint, rgba(86, 95, 117, 0.06)); }
+    .journey .node.here rect { stroke: var(--note); stroke-width: 2; }
+    .journey .node.done .check { opacity: 1; }
+    .journey .check { font-size: 11px; fill: var(--note); opacity: 0; }
+    .journey .link { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+
+    .journey .bracket { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-linecap: round; }
+    .journey .branch-label { font-size: 10px; fill: var(--muted); }
+    .journey .here-dot { fill: var(--note); }
+    .journey .here-label { font-size: 9.5px; fill: var(--note); }
+    .journey .here-mark { opacity: 0; }
+    .journey .here .here-mark { opacity: 1; }
+    .journey .here .here-dot { animation: here-pulse 1.4s ease-in-out infinite alternate; }
+    @keyframes here-pulse { from { opacity: 0.4; } to { opacity: 1; } }
+    .journey .close,
+    .journey .close:hover,
+    .journey .close:focus,
+    .journey .close:active {
+      float: right;
+      margin: 0;
+      padding: 0 0.3rem;
+      font-family: inherit;
+      font-size: 18px;
+      line-height: 1;
+      color: var(--muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+    .journey .close:hover { color: var(--accent); }
+    .journey .close:focus:not(:focus-visible) { outline: none; }
+
+    /* ---------- side quests: a little menu in the right-hand margin ---------- */
+    .side-quests {
+      position: absolute;
+      top: 9rem;
+      left: calc(50% + 330px);   /* just past the right edge of the page column */
+      width: 280px;   /* the button column, plus room for replies to its right */
+      font-family: "IBM Plex Mono", "Courier New", monospace;
+      font-size: 12px;
+      /* hidden until the clef ranges have played out */
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.8s ease, visibility 0s linear 0.8s;
+    }
+    .side-quests.shown { opacity: 1; visibility: visible; transition: opacity 0.8s ease; }
+    .side-quests[hidden] { display: none; }
+    .side-quests h3 {
+      margin: 0 0 0.6rem;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    /* the heading is a dropdown: click it to see the quests */
+    .side-quests .quests-toggle,
+    .side-quests .quests-toggle:hover,
+    .side-quests .quests-toggle:focus,
+    .side-quests .quests-toggle:active {
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1.4;
+      margin: 0;
+      padding: 0;
+      color: var(--text);
+      background: none;
+      border: none;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+    .side-quests .quests-toggle::after { content: ' ▸'; display: inline-block; margin-left: 0.25rem; text-decoration: none; transition: transform 0.2s ease; }
+    .side-quests .quests-toggle[aria-expanded="true"]::after { transform: rotate(90deg); }
+    .side-quests .quests-toggle:hover { color: var(--accent); }
+    .side-quests ul { list-style: none; margin: 0; padding: 0; }
+    .side-quests ul:not([hidden]) { animation: quests-open 0.3s ease; }
+    @keyframes quests-open { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+    .side-quests li { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.4rem; }
+    .side-quests li button { flex: 0 0 170px; }
+    .quest-reply { font-size: 11px; color: var(--muted); white-space: nowrap; opacity: 0; transition: opacity 0.6s ease; }
+    .quest-reply.shown { opacity: 1; }
+    /* "ugh" / "ok": tiny buttons that follow "yeah... sorry" */
+    .tiny-replies { display: flex; gap: 0.3rem; opacity: 0; visibility: hidden; transition: opacity 0.6s ease 0.4s, visibility 0s linear 1s; }
+    .tiny-replies.shown { opacity: 1; visibility: visible; transition: opacity 0.6s ease 0.4s; }
+    .side-quests .tiny-replies button.tiny,
+    .side-quests .tiny-replies button.tiny:hover,
+    .side-quests .tiny-replies button.tiny:focus,
+    .side-quests .tiny-replies button.tiny:active { flex: none; font-size: 9px; padding: 0.1rem 0.4rem; border-radius: 4px; }
+    .side-quests .tiny-replies button.tiny:hover { border-color: var(--muted); }
+    .side-quests button,
+    .side-quests button:hover,
+    .side-quests button:focus,
+    .side-quests button:active {
+      font-family: inherit;
+      font-size: 11px;
+      line-height: 1.4;
+      text-align: left;
+      margin: 0;
+      padding: 0.35rem 0.6rem;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .side-quests button:hover { border-color: var(--muted); color: var(--accent); }
+    .side-quests button.picked { border-color: var(--muted); }
+
+    /* the moving-by-step page is wider, so its menu sits further out */
+    .side-quests.for-fresh { left: calc(50% + 500px); }
+    .side-quests .pitch-quest { flex-wrap: wrap; }
+    .side-quests .pitch-quest .quest-reply { white-space: normal; flex-basis: 100%; line-height: 1.5; }
+    @media (max-width: 1440px) {
+      .side-quests.for-fresh { position: static; width: auto; max-width: 620px; margin: 0 auto 4rem; padding: 0 1.5rem; }
+    }
+
+    /* not enough room beside the page: tuck it underneath instead */
+    @media (max-width: 1040px) {
+      .side-quests {
+        position: static;
+        width: auto;
+        max-width: 620px;
+        margin: 0 auto 4rem;
+        padding: 0 1.5rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .wrap {
+        padding: 2rem 1rem 0;
+      }
+
+      .theme-toggle,
+      .theme-toggle:hover,
+      .theme-toggle:focus,
+      .theme-toggle:active {
+        top: 1.6rem;
+        right: 1rem;
+      }
+
+      .page {
+        padding: 1rem 1rem 4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a href="index.html" class="back">&larr; home</a>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode"></button>
+  </div>
+
+  <main class="page lesson" id="screen-sing">
+    <svg class="grand" viewBox="0 -35 640 355" role="img" aria-label="A grand staff. When you sing, a green note floats to where your voice is.">
+      <defs>
+        <marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path class="arrowhead" d="M0 0 L10 5 L0 10 z" />
+        </marker>
+      </defs>
+      <!-- treble staff: F5 … E4; middle C sits between the staves; bass staff: A3 … G2 -->
+      <g class="lines">
+        <line x1="60" y1="75" x2="540" y2="75" />
+        <line x1="60" y1="90" x2="540" y2="90" />
+        <line x1="60" y1="105" x2="540" y2="105" />
+        <line x1="60" y1="120" x2="540" y2="120" />
+        <line x1="60" y1="135" x2="540" y2="135" />
+        <line x1="60" y1="195" x2="540" y2="195" />
+        <line x1="60" y1="210" x2="540" y2="210" />
+        <line x1="60" y1="225" x2="540" y2="225" />
+        <line x1="60" y1="240" x2="540" y2="240" />
+        <line x1="60" y1="255" x2="540" y2="255" />
+      </g>
+      <line class="barline" x1="60" y1="75" x2="60" y2="255" />
+      <path class="brace" d="M52 75 C 40 88, 50 150, 38 165 C 50 180, 40 242, 52 255" />
+      <!-- the engraved treble clef (same as on the later staff), drawn in the ink color through a mask -->
+      <mask id="grand-treble-mask" maskUnits="userSpaceOnUse" x="0" y="-35" width="640" height="355">
+        <image href="static/treble-clef.png" x="68" y="48.47" width="43.61" height="112.78" />
+      </mask>
+      <rect class="treble-art" x="68" y="48.47" width="43.61" height="112.78" mask="url(#grand-treble-mask)" />
+      <text class="clef bass" x="70" y="257" font-size="68.8">𝄢</text>
+
+      <!-- after "next": which clef is which -->
+      <g class="tour">
+        <text class="label" x="10" y="-14">this is a treble clef</text>
+        <path class="arrow" d="M58 -8 C 62 8, 70 26, 82 38" marker-end="url(#arrowhead)" />
+        <text class="label" x="10" y="312">this is a bass clef</text>
+        <path class="arrow" d="M52 298 C 54 284, 62 274, 74 268" marker-end="url(#arrowhead)" />
+      </g>
+
+      <!-- bass clef's range: G2 (bottom line) up to middle C (ledger above the bass staff) -->
+      <g class="bass-range">
+        <g transform="translate(190 255)"><g class="pop" id="n-g2">
+          <ellipse class="head" rx="9.5" ry="6.5" /><ellipse class="hole" rx="4" ry="5.4" transform="rotate(-35)" />
+        </g></g>
+        <line class="leap" id="leap-bass" x1="199" y1="249" x2="291" y2="186" pathLength="1" />
+        <line class="demo-ledger" id="ledger-bass-c" x1="284" y1="180" x2="316" y2="180" />
+        <g transform="translate(300 180)"><g class="pop" id="n-bass-c">
+          <ellipse class="head" rx="9.5" ry="6.5" /><ellipse class="hole" rx="4" ry="5.4" transform="rotate(-35)" />
+        </g></g>
+      </g>
+
+      <!-- treble clef's range: middle C (ledger below the treble staff) up to F5 (top line) -->
+      <g class="treble-range">
+        <line class="demo-ledger" id="ledger-treble-c" x1="334" y1="150" x2="366" y2="150" />
+        <g transform="translate(350 150)"><g class="pop" id="n-treble-c">
+          <ellipse class="head" rx="9.5" ry="6.5" /><ellipse class="hole" rx="4" ry="5.4" transform="rotate(-35)" />
+        </g></g>
+        <line class="leap" id="leap-treble" x1="360" y1="145" x2="490" y2="80" pathLength="1" />
+        <g transform="translate(500 75)"><g class="pop" id="n-f5">
+          <ellipse class="head" rx="9.5" ry="6.5" /><ellipse class="hole" rx="4" ry="5.4" transform="rotate(-35)" />
+        </g></g>
+      </g>
+
+      <!-- …and at the same time, down past G2 on ledger lines to A1 -->
+      <g class="bass-range low-range">
+        <line class="leap" id="leap-low" x1="186.7" y1="265.5" x2="179.3" y2="289.5" pathLength="1" />
+        <line class="demo-ledger" id="ll-16" x1="160" y1="270" x2="192" y2="270" />
+        <line class="demo-ledger" id="ll-14" x1="160" y1="285" x2="192" y2="285" />
+        <line class="demo-ledger" id="ll-12" x1="160" y1="300" x2="192" y2="300" />
+        <g transform="translate(176 300)"><g class="pop" id="n-a1">
+          <ellipse class="head" rx="9.5" ry="6.5" /><ellipse class="hole" rx="4" ry="5.4" transform="rotate(-35)" />
+        </g></g>
+      </g>
+
+      <!-- "can... can i go higher": up past F5 on ledger lines to A6 -->
+      <g class="treble-range high-range">
+        <line class="leap" id="leap-high" x1="504.5" y1="65" x2="525.5" y2="17.5" pathLength="1" />
+        <line class="demo-ledger" id="hl-40" x1="514" y1="60" x2="546" y2="60" />
+        <line class="demo-ledger" id="hl-42" x1="514" y1="45" x2="546" y2="45" />
+        <line class="demo-ledger" id="hl-44" x1="514" y1="30" x2="546" y2="30" />
+        <line class="demo-ledger" id="hl-46" x1="514" y1="15" x2="546" y2="15" />
+        <g transform="translate(530 7.5)"><g class="pop" id="n-a6">
+          <ellipse class="head" rx="9.5" ry="6.5" /><ellipse class="hole" rx="4" ry="5.4" transform="rotate(-35)" />
+        </g></g>
+        <g class="fade" id="too-high">
+          <!-- a narrow block of text, just left of the high notes -->
+          <text class="aside" x="376" y="-24">yes you can add ledger lines</text>
+          <text class="aside" x="376" y="-11">but you probably don't want</text>
+          <text class="aside" x="376" y="2">to sing that high</text>
+          <text class="aside" x="376" y="14" font-size="7.5" style="font-size: 7.5px">don't worry about it</text>
+        </g>
+      </g>
+
+      <g class="ledgers"></g>
+      <g id="voice" transform="translate(330 150)">
+        <ellipse class="head" rx="9.5" ry="6.5" />
+        <ellipse class="hole" rx="4" ry="5.4" transform="rotate(-35)" />
+      </g>
+    </svg>
+
+    <div class="sing-hint" aria-live="polite"><p class="main">turn on your mic and have fun</p></div>
+
+    <div class="piano-area"><div>
+      <svg class="piano" viewBox="0 0 524 116" role="img" aria-label="Four octaves of piano keys, C2 to C6. The bass clef's notes, G2 to middle C, light up orange; the treble clef's, middle C to F5, light up green."></svg>
+    </div></div>
+
+    <button type="button" id="mic" aria-label="Turn on the microphone" title="Turn on the microphone">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="9" y="3" width="6" height="11" rx="3" />
+        <path d="M5.5 11a6.5 6.5 0 0 0 13 0" />
+        <line x1="12" y1="17.5" x2="12" y2="21" />
+        <line x1="8.5" y1="21" x2="15.5" y2="21" />
+      </svg>
+    </button>
+
+    <div class="choices">
+      <button type="button" id="next">next</button>
+    </div>
+
+    <!-- shows up once the clef ranges have played out; doesn't go anywhere yet -->
+    <div class="choices keep-going">
+      <button type="button" id="keep-going">great, let's keep going</button>
+    </div>
+  </main>
+
+  <aside class="side-quests" aria-label="Side quests">
+    <h3><button type="button" class="quests-toggle" aria-expanded="false" aria-controls="quest-list">side quests for nerds</button></h3>
+    <ul id="quest-list" hidden>
+      <li><button type="button" id="higher">can... can it go higher</button></li>
+      <li><button type="button" id="quest-clefs">say more about clefs</button></li>
+      <li><button type="button" id="quest-same">wait, those two notes in the middle are the same?</button><span class="quest-reply" id="reply-same" aria-live="polite"></span><span class="tiny-replies"><button type="button" class="tiny">ugh</button><button type="button" class="tiny">ok</button></span></li>
+    </ul>
+  </aside>
+
+  <main class="page clef-map" id="screen-clefs" hidden>
+    <button type="button" class="back-to-staff">&larr; back to safety</button>
+    <figure class="clef-chart">
+      <!-- which family each clef in the picture belongs to -->
+      <svg class="clef-families" viewBox="0 0 1280 56" aria-hidden="true">
+        <g class="fam-g"><text x="150" y="22">G clefs</text><path d="M60 50 V38 H240 V50" /></g>
+        <g class="fam-c"><text x="590" y="22">C clefs</text><path d="M300 50 V38 H870 V50" /></g>
+        <g class="fam-f"><text x="1090" y="22">F clefs</text><path d="M925 50 V38 H1255 V50" /></g>
+      </svg>
+      <div class="chart-wrap">
+        <img src="static/clefs.png" alt="A staff showing each clef in turn: French violin, treble, soprano, mezzo-soprano, alto, tenor, baritone (both its C and F forms), bass and subbass." width="1280" height="198">
+        <!-- hover a clef: the staff line it names glows -->
+        <svg class="clef-hover" viewBox="0 0 1280 198"></svg>
+      </div>
+      <figcaption>image: <a href="https://en.wikipedia.org/wiki/Clef" target="_blank" rel="noopener">wikipedia</a></figcaption>
+    </figure>
+    <p class="lede">There are all kinds of silly clefs people have toyed with for hitting specific ranges of specific instruments but most sane normal people who don't play the viola just stick with treble and bass, which basically cover the singable ranges</p>
+
+    <div class="vote">
+      <div class="vote-option">
+        <button type="button" data-key="clefs-scared">I'm scared</button>
+        <span class="vote-count" aria-live="polite"></span>
+      </div>
+      <div class="vote-option">
+        <button type="button" data-key="clefs-sense">This actually makes complete sense</button>
+        <span class="vote-count" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div class="tenor-note">
+      <svg class="tenor-clef" viewBox="0 0 90 146" role="img" aria-label="A treble clef with a small 8 underneath: the tenor clef, sounding an octave lower than written">
+        <g class="lines">
+          <line x1="2" y1="44" x2="88" y2="44" /><line x1="2" y1="56" x2="88" y2="56" /><line x1="2" y1="68" x2="88" y2="68" />
+          <line x1="2" y1="80" x2="88" y2="80" /><line x1="2" y1="92" x2="88" y2="92" />
+        </g>
+        <defs>
+          <mask id="tenor-mask-small" maskUnits="userSpaceOnUse" x="0" y="0" width="90" height="146">
+            <image href="static/tenor-clef.png" x="12" y="22.78" width="34.89" height="105.33" />
+          </mask>
+        </defs>
+        <rect class="tenor-art" x="12" y="22.78" width="34.89" height="105.33" mask="url(#tenor-mask-small)" />
+      </svg>
+      <p>Many tenor singers do sing off of a treble clef marked down the octave like this (so they don't have to read as many ledger lines)</p>
+    </div>
+    <svg class="spread" viewBox="0 0 560 940" role="img" aria-label="A whole piano keyboard standing on end, low notes at the bottom. Beside it, a bracket for each clef shows the notes its staff covers: G clefs in purple, C clefs in blue-grey, F clefs in orange."></svg>
+  </main>
+
+  <!-- "great, let's keep going": a fresh start with one staff and a clef switch -->
+  <main class="page lesson fresh" id="screen-fresh" hidden>
+    <h2 class="fresh-title">Moving by step</h2>
+    <div class="fresh-row">
+      <div class="clef-switch" role="group" aria-label="Clef">
+        <button type="button" data-clef="treble" aria-pressed="true">treble</button>
+        <button type="button" data-clef="tenor" aria-pressed="false">tenor</button>
+        <button type="button" data-clef="bass" aria-pressed="false">bass</button>
+      </div>
+      <svg class="one-staff" viewBox="0 0 900 250" role="img" aria-label="A five-line staff with a treble clef">
+        <g class="lines">
+          <line x1="60" y1="100" x2="860" y2="100" />
+          <line x1="60" y1="115" x2="860" y2="115" />
+          <line x1="60" y1="130" x2="860" y2="130" />
+          <line x1="60" y1="145" x2="860" y2="145" />
+          <line x1="60" y1="160" x2="860" y2="160" />
+        </g>
+        <defs>
+          <mask id="tenor-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="250">
+            <image href="static/tenor-clef.png" x="70" y="73.47" width="43.61" height="131.67" />
+          </mask>
+          <mask id="treble-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="250">
+            <image href="static/treble-clef.png" x="70" y="73.47" width="43.61" height="112.78" />
+          </mask>
+        </defs>
+        <g class="clef-art">
+          <text class="clef" x="70" y="162" font-size="80">𝄞</text>
+          <!-- the treble clef: the same engraving, without the 8 -->
+          <rect class="treble-art" x="70" y="73.47" width="43.61" height="112.78" mask="url(#treble-mask)" />
+          <!-- the tenor clef (treble with an 8 below), cut out of a clean engraving -->
+          <rect class="tenor-art" x="70" y="73.47" width="43.61" height="131.67" mask="url(#tenor-mask)" />
+        </g>
+        <text class="start-hint" x="175" y="62">click the first note to get your starting pitch!</text>
+        <!-- a song, when one is chosen -->
+        <g class="song"></g>
+        <!-- the stepping note: starts on middle C -->
+        <g class="step-ledgers"></g>
+        <g class="step-note">
+          <ellipse class="head" rx="9.5" ry="6.5" />
+          <ellipse class="hole" rx="4" ry="5.4" transform="rotate(-35)" />
+          <text class="note-label" x="24" y="4">middle C</text>
+        </g>
+        <g class="ledgers"></g>
+        <g class="voice">
+          <ellipse class="head" rx="9.5" ry="6.5" />
+          <ellipse class="hole" rx="4" ry="5.4" transform="rotate(-35)" />
+        </g>
+      </svg>
+      <div class="step-buttons" role="group" aria-label="Move the note">
+        <button type="button" data-move="1" aria-label="Up a step" title="up a step">&#9650;</button>
+        <button type="button" data-move="-1" aria-label="Down a step" title="down a step">&#9660;</button>
+        <!-- sound on/off: when on, the note sings its pitch every time it moves -->
+        <button type="button" class="sound-btn" aria-pressed="false" aria-label="Play the notes" title="play the notes">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="speaker" d="M4 9h4l5-4v14l-5-4H4z" />
+            <path class="waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+            <path class="mute" d="M16.5 9.5l5 5M21.5 9.5l-5 5" />
+          </svg>
+        </button>
+      </div>
+      <!-- songs that move (mostly) by step: click one to put it on the staff -->
+      <!-- appears once a song with secret real lyrics has finished appearing -->
+      <div class="real-lyrics"><button type="button" id="real-lyrics">show me the real lyrics I can handle it</button></div>
+      <div class="song-choices" role="group" aria-label="Put a song on the staff">
+        <button type="button" data-song="mary" aria-pressed="false">Mary Had a Little Lamb</button>
+        <button type="button" data-song="ode" aria-pressed="false">Ode to Joy</button>
+        <button type="button" data-song="london" aria-pressed="false">London Bridge Is Falling Down</button>
+        <span class="row-break" aria-hidden="true"></span>
+        <button type="button" data-song="mystery1" aria-pressed="false">Mystery Melody 1</button>
+        <button type="button" data-song="mystery2" aria-pressed="false">Mystery Melody 2</button>
+      </div>
+      <div class="fresh-mic"></div>
+    </div>
+  </main>
+
+  <!-- shared drawing bits (kept outside the pages, so they still work while a page is hidden) -->
+  <svg class="shared-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <marker id="jump-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="jump-head" d="M0 0 L10 5 L0 10 z" />
+      </marker>
+    </defs>
+  </svg>
+
+  <!-- side quest: time signatures -->
+  <main class="page time-page" id="screen-time" hidden>
+    <button type="button" class="back-to-staff back-from-time">&larr; back to the staff</button>
+
+    <!-- 4/4 in context: treble clef, time signature, two empty bars. arrows name the two numbers -->
+    <svg class="ts-explain" viewBox="0 -14 640 290" role="img" aria-label="A treble staff in four-four time with two empty bars. The top 4 means how many beats per bar; the bottom 4 means of what note.">
+      <!-- shown while hovering the word "bar": each bar bracketed and labelled -->
+      <g class="bar-show">
+        <rect class="bar-tint" x="308" y="60" width="153" height="80" />
+        <rect class="bar-tint" x="465" y="60" width="153" height="80" />
+        <path class="bar-bracket" d="M310 52 V44 H459 V52" /><text class="bar-label" x="385" y="38">a bar</text>
+        <path class="bar-bracket" d="M467 52 V44 H616 V52" /><text class="bar-label" x="542" y="38">a bar</text>
+      </g>
+      <g class="lines">
+        <line x1="186" y1="60" x2="620" y2="60" /><line x1="186" y1="80" x2="620" y2="80" /><line x1="186" y1="100" x2="620" y2="100" />
+        <line x1="186" y1="120" x2="620" y2="120" /><line x1="186" y1="140" x2="620" y2="140" />
+      </g>
+      <line class="barline" x1="463" y1="60" x2="463" y2="140" />
+      <line class="barline" x1="620" y1="60" x2="620" y2="140" />
+      <defs>
+        <mask id="explain-treble-mask" maskUnits="userSpaceOnUse" x="0" y="-14" width="640" height="234">
+          <image href="static/treble-clef.png" x="196" y="24.63" width="58.15" height="150.37" />
+        </mask>
+      </defs>
+      <rect class="treble-art" x="196" y="24.63" width="58.15" height="150.37" mask="url(#explain-treble-mask)" />
+      <text class="big-num" x="282" y="99">4</text>
+      <text class="big-num" x="282" y="139">4</text>
+      <!-- the arrows come in from the left, over and under the clef -->
+      <path class="pointer" d="M170 6 C 236 -12, 276 20, 272 66" marker-end="url(#jump-head)" />
+      <text class="pointer-label" x="164" y="10" text-anchor="end">how many beats <tspan class="per">in a <tspan class="bar-word" tabindex="0">bar</tspan></tspan></text>
+      <path class="pointer" d="M150 196 C 230 216, 276 184, 272 146" marker-end="url(#jump-head)" />
+      <text class="pointer-label" x="144" y="200" text-anchor="end"><tspan class="note-word" tabindex="0">what kind of note</tspan> is a beat</text>
+
+      <!-- notes placed on the staff -->
+      <g class="placed"></g>
+
+      <!-- a basket full of quarter notes: drag them out onto the staff (and back in to put them away) -->
+      <g class="basket" tabindex="0" aria-label="A basket of quarter notes. Drag one onto the staff.">
+        <g class="basket-notes">
+          <g transform="translate(486 214) rotate(-14)"><ellipse rx="10" ry="7.2" transform="rotate(-20)" /><line x1="9.2" y1="-2" x2="9.2" y2="-54" /></g>
+          <g transform="translate(512 209) rotate(-4)"><ellipse rx="10" ry="7.2" transform="rotate(-20)" /><line x1="9.2" y1="-2" x2="9.2" y2="-58" /></g>
+          <g transform="translate(538 211) rotate(8)"><ellipse rx="10" ry="7.2" transform="rotate(-20)" /><line x1="9.2" y1="-2" x2="9.2" y2="-55" /></g>
+          <g transform="translate(562 216) rotate(18)"><ellipse rx="10" ry="7.2" transform="rotate(-20)" /><line x1="9.2" y1="-2" x2="9.2" y2="-50" /></g>
+          <g transform="translate(500 220) rotate(4)"><ellipse rx="10" ry="7.2" transform="rotate(-20)" /><line x1="9.2" y1="-2" x2="9.2" y2="-48" /></g>
+          <g transform="translate(550 222) rotate(-9)"><ellipse rx="10" ry="7.2" transform="rotate(-20)" /><line x1="9.2" y1="-2" x2="9.2" y2="-47" /></g>
+        </g>
+        <path class="basket-body" d="M464 222 H590 L578 268 Q 576 272 571 272 H483 Q 478 272 476 268 Z" />
+        <path class="basket-weave" d="M470 236 H584 M473 250 H581 M476 263 H578 M490 222 L494 272 M506 222 L508 272 M522 222 L522 272 M538 222 L536 272 M554 222 L550 272 M570 222 L564 272" />
+        <path class="basket-rim" d="M460 222 H594" />
+        <path class="basket-handle" d="M472 222 C 480 176, 574 176, 582 222" />
+      </g>
+      <text class="basket-hint" x="527" y="286" text-anchor="middle">drag a note onto the staff</text>
+
+      <!-- the note you're carrying -->
+      <g class="carried"></g>
+    </svg>
+    <!-- opens while hovering "what kind of note" -->
+    <div class="note-bubble" role="tooltip" id="note-bubble">
+      <div class="nb-row" data-den="2" data-name="half note"></div>
+      <div class="nb-row" data-den="4" data-name="quarter note"></div>
+      <div class="nb-row" data-den="8" data-name="eighth note"></div>
+      <div class="nb-row" data-den="16" data-name="sixteenth note"></div>
+    </div>
+  </main>
+
+  <!-- side quests for the "moving by step" page -->
+  <aside class="side-quests shown for-fresh" id="fresh-quests" aria-label="Side quests" hidden>
+    <h3><button type="button" class="quests-toggle" aria-expanded="false" aria-controls="fresh-quest-list">side quests for nerds</button></h3>
+    <ul id="fresh-quest-list" hidden>
+      <li class="pitch-quest">
+        <button type="button" id="quest-pitch">should I be able to guess my starting pitch?</button>
+        <span class="quest-reply" id="reply-pitch" aria-live="polite"></span>
+        <span class="tiny-replies" id="pitch-ok"><button type="button" class="tiny">ok yay</button></span>
+      </li>
+      <li><button type="button" id="quest-time">say more about time signatures</button></li>
+    </ul>
+  </aside>
+
+  <!-- the journey map -->
+  <button type="button" class="map-btn" aria-label="Show the map of this page" title="map">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" /><path d="M9 4v14M15 6v14" /></svg>
+  </button>
+  <div class="journey" role="dialog" aria-label="Map of this page" aria-hidden="true">
+    <div class="journey-inner">
+      <button type="button" class="close" aria-label="Close the map">&times;</button>
+      <h2>the map</h2>
+      <svg viewBox="0 0 800 215">
+        <!-- the main road -->
+        <path class="link" d="M200 72 H260" />
+        <path class="link" d="M460 72 H540" />
+        <g class="node" data-node="sing" transform="translate(20 46)">
+          <rect width="180" height="52" rx="8" />
+          <text x="14" y="24">the floating note</text>
+          <text class="sub" x="14" y="40">sing into the mic</text>
+          <g class="here-mark"><circle class="here-dot" cx="168" cy="-10" r="4" /><text class="here-label" x="160" y="-6" text-anchor="end">you are here</text></g>
+        </g>
+        <g class="node" data-node="ranges" transform="translate(260 46)">
+          <rect width="200" height="52" rx="8" />
+          <text x="14" y="24">clefs &amp; ranges</text>
+          <text class="sub" x="14" y="40">treble, bass, the piano</text>
+          <g class="here-mark"><circle class="here-dot" cx="188" cy="-10" r="4" /><text class="here-label" x="180" y="-6" text-anchor="end">you are here</text></g>
+        </g>
+        <g class="node" data-node="fresh" transform="translate(540 46)">
+          <rect width="200" height="52" rx="8" />
+          <text x="14" y="24">moving by step</text>
+          <text class="sub" x="14" y="40">up and down the staff</text>
+        </g>
+
+        <!-- …and "more on time signatures" off "moving by step" -->
+        <path class="link" d="M572 98 V158 H585" />
+        <g class="node quest" data-node="time" transform="translate(585 138)">
+          <rect width="190" height="40" rx="8" />
+          <text x="14" y="25">more on time signatures</text>
+          <text class="check" x="178" y="25" text-anchor="end">✓</text>
+          <g class="here-mark"><circle class="here-dot" cx="178" cy="54" r="4" /><text class="here-label" x="170" y="58" text-anchor="end">you are here</text></g>
+        </g>
+
+        <!-- side quest pages branch off "clefs & ranges" -->
+        <path class="link" d="M300 98 V158 H330" />
+        <g class="node quest" data-node="clefs" transform="translate(330 138)">
+          <rect width="220" height="40" rx="8" />
+          <text x="14" y="25">more on clefs</text>
+          <text class="check" x="206" y="25" text-anchor="end">✓</text>
+          <g class="here-mark"><circle class="here-dot" cx="110" cy="54" r="4" /><text class="here-label" x="102" y="58" text-anchor="end">you are here</text></g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+<script>
+/* ---------- first screen: a note that floats to wherever you're singing ---------- */
+(() => {
+  const svg = document.querySelector('.grand');
+  const voice = document.getElementById('voice');
+  const ledgers = svg.querySelector('.ledgers');
+  const hint = document.querySelector('.sing-hint');
+  const micBtn = document.getElementById('mic');
+  const NS = 'http://www.w3.org/2000/svg';
+
+  // staff positions: one "step" per letter name (C4, middle C, is step 28).
+  // Treble staff: middle C's ledger at y = 150. Bass staff: its top line (A3, step 26) at y = 195.
+  // In between, the note glides across the gap between the staves.
+  const HALF_SPACE = 7.5;
+  const DIATONIC = [0, 0.5, 1, 1.5, 2, 3, 3.5, 4, 4.5, 5, 5.5, 6];   // C C# D D# E F F# G G# A A# B
+  function stepOf(midi) {
+    const lo = Math.floor(midi), frac = midi - lo;
+    const at = m => (Math.floor(m / 12) - 1) * 7 + DIATONIC[((m % 12) + 12) % 12];
+    return at(lo) + (at(lo + 1) - at(lo)) * frac;      // glide smoothly between notes
+  }
+  const trebleY = step => 150 - (step - 28) * HALF_SPACE;
+  const bassY = step => 195 - (step - 26) * HALF_SPACE;
+  const yOf = step => step >= 28 ? trebleY(step)
+    : step <= 27 ? bassY(step)
+    : bassY(27) + (trebleY(28) - bassY(27)) * (step - 27);   // B3 → C4: cross the gap
+
+  // the little ledger lines a note needs when it's above, between or below the staves
+  function drawLedgers(step, x) {
+    const s = Math.round(step), ys = [];
+    if (s === 28) ys.push(28);                                   // middle C
+    for (let k = 40; k <= s; k += 2) ys.push(k);                 // above the treble staff (A5, C6 …)
+    for (let k = 16; k >= s; k -= 2) ys.push(k);                 // below the bass staff (E2, C2 …)
+    ledgers.innerHTML = ys.map(k =>
+      `<line x1="${x - 16}" x2="${x + 16}" y1="${yOf(k)}" y2="${yOf(k)}" />`).join('');
+    ledgers.classList.toggle('on', ys.length > 0 && voice.classList.contains('on'));
+  }
+
+  // pitch detection by autocorrelation (works well for a single singing voice)
+  function detectPitch(buf, rate) {
+    let size = buf.length, rms = 0;
+    for (let i = 0; i < size; i++) rms += buf[i] * buf[i];
+    if (Math.sqrt(rms / size) < 0.012) return -1;                // too quiet: nobody's singing
+    let r1 = 0, r2 = size - 1;
+    for (let i = 0; i < size / 2; i++) if (Math.abs(buf[i]) < 0.2) { r1 = i; break; }
+    for (let i = 1; i < size / 2; i++) if (Math.abs(buf[size - i]) < 0.2) { r2 = size - i; break; }
+    buf = buf.slice(r1, r2); size = buf.length;
+    const c = new Float32Array(size);
+    for (let lag = 0; lag < size; lag++) {
+      let sum = 0;
+      for (let j = 0; j < size - lag; j++) sum += buf[j] * buf[j + lag];
+      c[lag] = sum;
+    }
+    let d = 0;
+    while (d < size - 1 && c[d] > c[d + 1]) d++;
+    let best = -1, pos = -1;
+    for (let i = d; i < size; i++) if (c[i] > best) { best = c[i]; pos = i; }
+    if (pos <= 0 || pos >= size - 1) return -1;
+    const x1 = c[pos - 1], x2 = c[pos], x3 = c[pos + 1];
+    const a = (x1 + x3 - 2 * x2) / 2, b = (x3 - x1) / 2;
+    const lag = a ? pos - b / (2 * a) : pos;
+    const f = rate / lag;
+    return f > 60 && f < 1200 ? f : -1;
+  }
+
+  let stream = null, ctx = null, analyser = null, buf = null, raf = 0;
+  let y = 150, step = 28, lastHeard = 0;
+
+  // the prompts: once someone starts singing, move on every 7 seconds
+  const PROMPTS = [
+    ['notice around where your speaking voice comfortably rests'],
+    ['try an oooh slide from the top of your range to the bottom', "take it easy don't hurt yourself"],
+    ["whenever you're ready, click next"],
+  ];
+  let promptsStarted = false, promptTimers = [];
+  // fade the old words out, then the new ones in (only the latest message wins)
+  let sayId = 0;
+  function say(main, sub, pause = 0) {
+    const id = ++sayId;
+    hint.classList.add('fading');
+    setTimeout(() => {
+      if (id !== sayId) return;
+      hint.innerHTML = (main ? '<p class="main"></p>' : '') + (sub ? '<p class="sub"></p>' : '');
+      if (main) hint.querySelector('.main').textContent = main;
+      if (sub) hint.querySelector('.sub').textContent = sub;
+      hint.classList.remove('fading');
+    }, 500 + pause);
+  }
+  function startPrompts() {
+    if (promptsStarted) return;
+    promptsStarted = true;
+    promptTimers = PROMPTS.map((p, i) => setTimeout(() => say(...p), 7000 * (i + 1)));
+  }
+
+  function frame(t) {
+    analyser.getFloatTimeDomainData(buf);
+    const f = detectPitch(buf, ctx.sampleRate);
+    if (f > 0) {
+      const midi = 69 + 12 * Math.log2(f / 440);
+      const target = Math.min(46, Math.max(12, stepOf(midi)));
+      if (!voice.classList.contains('on')) step = target;        // appear right where you are
+      step += (target - step) * 0.3;
+      lastHeard = t;
+      voice.classList.add('on');
+      startPrompts();
+    } else if (t - lastHeard > 250) {
+      voice.classList.remove('on');
+    }
+    y = yOf(step);
+    const x = 330 + Math.sin(t / 700) * 8;                        // a gentle drift, so it floats
+    voice.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    drawLedgers(step, x);
+    if (window.onVoice) window.onVoice(voice.classList.contains('on') ? step : null, t);   // the fresh staff listens too
+    raf = requestAnimationFrame(frame);
+  }
+
+  async function start() {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    } catch (e) {
+      say("I couldn't hear the mic. Check that this page is allowed to use it.");
+      return;
+    }
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    buf = new Float32Array(analyser.fftSize);
+    ctx.createMediaStreamSource(stream).connect(analyser);
+    micBtn.classList.add('on');
+    micBtn.setAttribute('aria-label', 'Turn off the microphone');
+    micBtn.title = 'Turn off the microphone';
+    raf = requestAnimationFrame(frame);
+  }
+
+  function stop() {
+    cancelAnimationFrame(raf);
+    if (stream) stream.getTracks().forEach(tr => tr.stop());
+    if (ctx) ctx.close();
+    stream = ctx = null;
+    voice.classList.remove('on');
+    ledgers.classList.remove('on');
+    micBtn.classList.remove('on');
+    micBtn.setAttribute('aria-label', 'Turn on the microphone');
+    micBtn.title = 'Turn on the microphone';
+  }
+
+  micBtn.addEventListener('click', () => (stream ? stop() : start()));
+  window.stopMic = stop;
+
+  /* ---------- "next": name the clefs, then show each clef's range on the staff and the piano ---------- */
+  const piano = buildPiano();
+  const at = (sec, fn) => setTimeout(fn, sec * 1000);
+  const show = id => document.getElementById(id).classList.add('shown');
+  const draw = (id, secs) => {
+    const line = document.getElementById(id);
+    line.style.transition = `stroke-dashoffset ${secs}s ease-in-out`;
+    line.classList.add('drawn');
+  };
+  const light = (m, cls) => {
+    const k = piano.keys[m];
+    k.classList.remove('bass', 'treble');
+    k.classList.add(cls);
+  };
+  // light the keys between two notes one by one, in time with the line climbing the staff
+  const lightAlong = (from, to, cls, start, secs) => {
+    for (let m = from + 1; m < to; m++) at(start + secs * (m - from) / (to - from), () => light(m, cls));
+  };
+
+  document.getElementById('next').addEventListener('click', () => {
+    promptTimers.forEach(clearTimeout);   // the mic (and its floating note) stays on
+    const leaving = [document.querySelector('.choices')];
+    leaving.forEach(el => el.classList.add('going'));
+    setTimeout(() => leaving.forEach(el => el.classList.add('gone')), 500);
+    svg.classList.add('touring');
+    // "whenever you're ready, click next" fades away; a moment later the clef note fades in
+    say(null, "clefs just show you what range you're working with", 700);
+
+    const G2 = 43, C4 = 60, F5 = 77;
+    at(2.0, () => piano.area.classList.add('open'));
+    // bass clef: orange G2, a line up to middle C
+    at(2.5, () => { show('n-g2'); light(G2, 'bass'); });
+    at(2.8, () => draw('leap-bass', 0.7));
+    lightAlong(G2, C4, 'bass', 2.8, 0.7);
+    at(3.5, () => { show('n-bass-c'); show('ledger-bass-c'); light(C4, 'bass'); });
+    // treble clef: green middle C, a line up to F5
+    at(3.9, () => { show('n-treble-c'); show('ledger-treble-c'); light(C4, 'both'); });
+    at(4.2, () => draw('leap-treble', 0.7));
+    lightAlong(C4, F5, 'treble', 4.2, 0.7);
+    at(4.9, () => { show('n-f5'); light(F5, 'treble'); });
+    at(7.0, () => document.querySelector('.side-quests').classList.add('shown'));   // side quests unlock
+    at(7.0, () => document.querySelector('.keep-going').classList.add('shown'));
+  });
+
+  // "can... can i go higher": keep climbing on ledger lines, up to A6
+  let wentHigher = false;
+  function goHigher() {
+    if (wentHigher) return;
+    wentHigher = true;
+    document.getElementById('higher').classList.add('picked');   // done: it's been climbed
+    const LINE = 1.8;   // the keyboard stays as it is: only the staff climbs
+    at(0.3, () => draw('leap-high', LINE));
+    // each ledger line appears as the line passes it (A5, C6, E6, G6 sit at y 60, 45, 30, 15; F5 is at 75, A6 at 7.5)
+    [[40, 60], [42, 45], [44, 30], [46, 15]].forEach(([k, y]) =>
+      at(0.3 + LINE * (75 - y) / (75 - 7.5), () => show('hl-' + k)));
+    at(0.3 + LINE, () => show('n-a6'));
+    // at the same time, down below the bass staff (E2, C2, A1 ledgers at y 270, 285, 300; G2 is at 255)
+    at(0.3, () => draw('leap-low', LINE));
+    [[16, 270], [14, 285], [12, 300]].forEach(([k, y]) =>
+      at(0.3 + LINE * (y - 255) / (300 - 255), () => show('ll-' + k)));
+    at(0.3 + LINE, () => show('n-a1'));
+    at(0.3, () => show('too-high'));   // the "yes you can add ledger lines…" note, right as the climb starts
+  }
+  const higher = document.getElementById('higher');
+  higher.addEventListener('click', goHigher);
+
+  // piano, C2 to C6, with each C labelled
+  function buildPiano() {
+    const area = document.querySelector('.piano-area');
+    const el = area.querySelector('.piano');
+    const W = 18, H = 90, BW = 11, BH = 56, X0 = 1;
+    const WHITE_PCS = [0, 2, 4, 5, 7, 9, 11];
+    const keys = {};
+    el.innerHTML = `<defs><pattern id="c4-both" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect class="both-bass" width="3" height="6" /><rect class="both-treble" x="3" width="3" height="6" />
+    </pattern></defs>`;
+    const rect = (cls, x, w, h, m) => {
+      const r = document.createElementNS(NS, 'rect');
+      r.setAttribute('class', cls);
+      r.setAttribute('x', x); r.setAttribute('y', 1);
+      r.setAttribute('width', w); r.setAttribute('height', h);
+      r.setAttribute('rx', 2);
+      keys[m] = r;
+      return r;
+    };
+    const whites = [], blacks = [];
+    let wi = 0;
+    for (let m = 36; m <= 84; m++) {
+      if (WHITE_PCS.includes(m % 12)) {
+        whites.push(rect('white', X0 + wi * W, W, H, m));
+        if (m % 12 === 0) {
+          const t = document.createElementNS(NS, 'text');
+          t.setAttribute('class', 'key-label');
+          t.setAttribute('x', X0 + wi * W + W / 2); t.setAttribute('y', H + 12);
+          t.setAttribute('text-anchor', 'middle');
+          t.textContent = 'C' + (m / 12 - 1);
+          whites.push(t);
+          if (m === 60) {                 // and call out middle C
+            const mc = t.cloneNode();
+            mc.setAttribute('y', H + 23);
+            mc.textContent = 'middle C';
+            whites.push(mc);
+          }
+        }
+        wi++;
+      } else {
+        blacks.push(rect('black', X0 + wi * W - BW / 2, BW, BH, m));
+      }
+    }
+    [...whites, ...blacks].forEach(k => el.append(k));
+    return { area, keys };
+  }
+})();
+</script>
+<script>
+/* ---------- side quest: say more about clefs ---------- */
+(() => {
+  const svg = document.querySelector('.spread');
+  const NS = 'http://www.w3.org/2000/svg';
+  // ---- a whole piano (A0 … C8) standing on end: low notes at the bottom ----
+  const WH = 16, KEY_X = 64, WHITE_LEN = 96, BLACK_LEN = 58, BLACK_W = 10;
+  const LOW = 21, HIGH = 108, BOTTOM = 880;
+  const WHITE_PCS = [0, 2, 4, 5, 7, 9, 11];
+  const isWhite = m => WHITE_PCS.includes(((m % 12) + 12) % 12);
+  // how many white keys sit below note m (counting from A0) — works below the piano too
+  const whitesBelow = m => {
+    let n = 0;
+    if (m >= LOW) { for (let k = LOW; k < m; k++) if (isWhite(k)) n++; }
+    else { for (let k = m; k < LOW; k++) if (isWhite(k)) n--; }
+    return n;
+  };
+  const yOf = m => isWhite(m) ? BOTTOM - (whitesBelow(m) + 0.5) * WH : BOTTOM - whitesBelow(m) * WH;
+
+  const el = (tag, attrs, text, parent = svg) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    parent.append(n);
+    return n;
+  };
+
+  svg.innerHTML = '';
+  for (let m = LOW; m <= HIGH; m++) if (isWhite(m)) {
+    el('rect', { class: 'white', x: KEY_X, y: yOf(m) - WH / 2, width: WHITE_LEN, height: WH, rx: 2 });
+    if (m % 12 === 0) el('text', { class: 'c-label' + (m === 60 ? ' middle' : ''), x: KEY_X - 6, y: yOf(m) + 3, 'text-anchor': 'end' },
+      m === 60 ? 'middle C' : 'C' + (m / 12 - 1));
+  }
+  for (let m = LOW; m <= HIGH; m++) if (!isWhite(m))
+    el('rect', { class: 'black', x: KEY_X, y: yOf(m) - BLACK_W / 2, width: BLACK_LEN, height: BLACK_W, rx: 1.5 });
+
+  // ---- each clef's slice: the notes from its staff's bottom line to its top line ----
+  // [family, glyph, name, bottom-line note, top-line note] (MIDI numbers; middle C = 60)
+  const CLEFS = [
+    ['g', '𝄞', 'treble, 2 octaves up', 88, 101],
+    ['g', '𝄞', 'treble, an octave up', 76, 89],
+    ['g', '𝄞', 'treble', 64, 77],
+    ['g', '𝄞', 'french violin', 67, 81],
+    ['g', '𝄞', 'treble, an octave down', 52, 65],
+    ['c', '𝄡', 'soprano', 60, 74],
+    ['c', '𝄡', 'mezzo-soprano', 57, 71],
+    ['c', '𝄡', 'alto', 53, 67],
+    ['c', '𝄡', 'tenor', 50, 64],
+    ['c', '𝄡', 'baritone (C or F clef)', 47, 60],
+    ['f', '𝄢', 'bass, an octave up', 55, 69],
+    ['f', '𝄢', 'bass', 43, 57],
+    ['f', '𝄢', 'sub-bass', 40, 53],
+    ['f', '𝄢', 'bass, an octave down', 31, 45],
+    ['f', '𝄢', 'bass, 2 octaves down', 19, 33],   // (its bottom line, G0, is below the piano!)
+  ];
+
+  // lay the brackets out in columns, one family after another, so none overlap
+  const COL_W = 30;
+  let x = KEY_X + WHITE_LEN + 26;
+  const FAMILY_NAME = { g: 'G clefs', c: 'C clefs', f: 'F clefs' };
+  ['g', 'c', 'f'].forEach(fam => {
+    const group = el('g', { class: 'fam-' + fam });
+    const cols = [];   // the highest note used so far in each column
+    const startX = x;
+    CLEFS.filter(c => c[0] === fam).sort((a, b) => a[3] - b[3]).forEach(([, glyph, name, lo, hi]) => {
+      let col = cols.findIndex(top => top <= lo - 6);   // leave room for the clef glyph between stacked brackets
+      if (col < 0) { col = cols.length; cols.push(0); }
+      cols[col] = hi;
+      const bx = startX + col * COL_W, y1 = yOf(lo), y2 = yOf(hi);
+      el('path', { class: 'bracket', d: `M${bx + 6} ${y1} H${bx} V${y2} H${bx + 6}` }, null, group);
+      el('text', { class: 'glyph', x: bx - 4, y: y2 - 8, 'font-size': 20 }, glyph, group);
+      const mid = (y1 + y2) / 2;
+      el('text', { class: 'b-label', x: bx + 12, y: mid, 'text-anchor': 'middle', transform: `rotate(-90 ${bx + 12} ${mid})`, 'dominant-baseline': 'central' }, name, group);
+    });
+    el('text', { class: 'family', x: startX - 4, y: BOTTOM + 30 }, FAMILY_NAME[fam], group);
+    x = startX + cols.length * COL_W + 14;
+  });
+
+  // the percussion clef doesn't go anywhere
+  const py = BOTTOM + 58;
+  el('rect', { class: 'perc', x: KEY_X, y: py - 14, width: 4, height: 20 });
+  el('rect', { class: 'perc', x: KEY_X + 8, y: py - 14, width: 4, height: 20 });
+  el('text', { class: 'detail', x: KEY_X + 22, y: py }, "percussion clef: no notes at all, it just means \"hit things\"");
+
+  // ---- the wikipedia chart: hover a clef and the staff line it names glows ----
+  // staff lines in the picture, bottom to top: y 111, 96, 80, 65, 50
+  const LINE_Y = [111, 96, 80, 65, 50];
+  // [family, centre x in the picture, which line (1 = bottom), the note that line becomes]
+  const CHART = [
+    ['g', 86, 1, 'G4'],     // french violin: G on the bottom line
+    ['g', 212, 2, 'G4'],    // treble
+    ['c', 338, 1, 'C4'],    // soprano
+    ['c', 464, 2, 'C4'],    // mezzo-soprano
+    ['c', 590, 3, 'C4'],    // alto
+    ['c', 716, 4, 'C4'],    // tenor
+    ['c', 842, 5, 'C4'],    // baritone (C clef)
+    ['f', 962, 3, 'F3'],    // baritone (F clef)
+    ['f', 1094, 4, 'F3'],   // bass
+    ['f', 1220, 5, 'F3'],   // subbass
+  ];
+  const hover = document.querySelector('.clef-hover');
+  CHART.forEach(([fam, cx, line, note]) => {
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'fam-' + fam);
+    const y = LINE_Y[line - 1];
+    g.innerHTML = `<line class="glow" x1="${cx - 56}" x2="${cx + 56}" y1="${y}" y2="${y}" />
+      <text class="note-name" x="${cx + 34}" y="${y - 7}">${note}</text>
+      <rect class="zone" x="${cx - 58}" y="0" width="116" height="160" />`;
+    const on = () => g.classList.add('on'), off = () => g.classList.remove('on');
+    g.addEventListener('pointerenter', on);
+    g.addEventListener('pointerleave', off);
+    g.addEventListener('click', () => g.classList.toggle('on'));   // tap, on phones
+    hover.append(g);
+  });
+
+  // getting there and back
+  const lesson = document.getElementById('screen-sing');
+  const quests = document.querySelector('.side-quests');
+  const map = document.getElementById('screen-clefs');
+  let scrollBack = 0;
+  document.getElementById('quest-clefs').addEventListener('click', () => {
+    scrollBack = window.scrollY;
+    lesson.hidden = true;
+    quests.hidden = true;
+    map.hidden = false;
+    window.scrollTo(0, 0);
+  });
+  map.querySelector('.back-to-staff').addEventListener('click', () => {
+    map.hidden = true;
+    lesson.hidden = false;
+    quests.hidden = false;
+    window.scrollTo(0, scrollBack);
+  });
+})();
+</script>
+<script>
+// "I'm scared" / "This actually makes complete sense": a shared tally, kept by a free counter service.
+// The count only shows once you've clicked. Each browser counts once; clicking again just shows the number.
+(() => {
+  const API = 'https://abacus.jasoncameron.dev';
+  const NS = 'rebsite-3f9k2xqp';
+  const say = (opt, n) => {
+    opt.querySelector('.vote-count').textContent = `${n} ${n === 1 ? 'person has' : 'people have'} clicked this`;
+  };
+  // a little burst of sparkles from the button (same as the composition page's)
+  function sparkle(el) {
+    const rect = el.getBoundingClientRect();
+    const chars = ['✦', '✧', '⋆', '˚', '✶'];
+    for (let i = 0; i < 8; i++) {
+      const s = document.createElement('span');
+      s.textContent = chars[Math.floor(Math.random() * chars.length)];
+      s.style.cssText = `position:fixed; left:${rect.left + Math.random() * rect.width}px; top:${rect.top + Math.random() * rect.height}px;
+        pointer-events:none; font-size:${10 + Math.random() * 14}px; color:var(--accent); z-index:999;
+        animation:sparkle-fly 0.7s ease-out forwards;`;
+      s.style.setProperty('--dx', `${(Math.random() - 0.5) * 80}px`);
+      s.style.setProperty('--dy', `${-30 - Math.random() * 50}px`);
+      document.body.appendChild(s);
+      s.addEventListener('animationend', () => s.remove());
+    }
+  }
+  window.sparkle = sparkle;   // the side quests' tiny buttons use it too
+  document.querySelectorAll('.vote-option').forEach(opt => {
+    const btn = opt.querySelector('button');
+    const key = btn.dataset.key;
+    const mine = () => { try { return localStorage.getItem('vote-' + key) === '1'; } catch (e) { return false; } };
+    if (mine()) btn.classList.add('picked');
+    btn.addEventListener('click', () => {
+      sparkle(btn);
+      if (mine()) {
+        // already counted: just show the tally
+        fetch(`${API}/get/${NS}/${key}`).then(r => r.json()).then(d => say(opt, d.value ?? 1)).catch(() => {});
+        return;
+      }
+      try { localStorage.setItem('vote-' + key, '1'); } catch (e) {}
+      btn.classList.add('picked');
+      fetch(`${API}/hit/${NS}/${key}`).then(r => r.json()).then(d => say(opt, d.value)).catch(() => {});
+    });
+  });
+})();
+</script>
+<script>
+// "side quests for nerds" opens and closes like a dropdown
+(() => {
+  document.querySelectorAll('.quests-toggle').forEach(toggle => {
+    const list = document.getElementById(toggle.getAttribute('aria-controls'));
+    toggle.addEventListener('click', () => {
+      const open = list.hidden;
+      list.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+  });
+
+  // "should I be able to guess my starting pitch?"
+  document.getElementById('quest-pitch').addEventListener('click', () => {
+    const reply = document.getElementById('reply-pitch');
+    reply.textContent = "no, most pros can't even do that, that's why people carry around tuning forks";
+    reply.classList.add('shown');
+    document.getElementById('pitch-ok').classList.add('shown');
+  });
+  document.querySelector('#pitch-ok .tiny').addEventListener('click', e => window.sparkle(e.currentTarget));
+
+
+})();
+</script>
+<script>
+// side quest: "wait, those two notes in the middle are the same?"
+document.getElementById('quest-same').addEventListener('click', () => {
+  const reply = document.getElementById('reply-same');
+  reply.textContent = 'yeah... sorry';
+  reply.classList.add('shown');
+  document.querySelector('.tiny-replies').classList.add('shown');
+});
+// "ugh" / "ok": sparkles, and that's it
+document.querySelectorAll('.tiny-replies .tiny').forEach(b => b.addEventListener('click', () => window.sparkle(b)));
+</script>
+<script>
+/* ---------- "great, let's keep going": clear the page, start fresh with one staff ---------- */
+(() => {
+  const fresh = document.getElementById('screen-fresh');
+  const others = [document.getElementById('screen-sing'), document.querySelector('.side-quests'), document.getElementById('screen-clefs')];
+  const micBtn = document.getElementById('mic');
+  const micHome = micBtn.parentNode, micNext = micBtn.nextSibling;
+  document.getElementById('keep-going').addEventListener('click', () => {
+    fresh.querySelector('.fresh-mic').append(micBtn);   // the mic comes along (and stays on)
+    others.forEach(el => { el.hidden = true; });
+    fresh.hidden = false;
+    document.getElementById('fresh-quests').hidden = false;
+    window.scrollTo(0, 0);
+  });
+  // (the map can bring you back to the staff page)
+  window.leaveFresh = () => {
+    micHome.insertBefore(micBtn, micNext);
+    fresh.hidden = true;
+    document.getElementById('fresh-quests').hidden = true;
+    document.getElementById('screen-sing').hidden = false;
+    document.querySelector('.side-quests').hidden = false;
+  };
+
+  // the clef switch: treble, tenor (treble down an octave) or bass
+  const art = fresh.querySelector('.clef-art');
+  const glyph = art.querySelector('.clef');
+  const staff = fresh.querySelector('.one-staff');
+  const tenorArt = art.querySelector('.tenor-art');
+  const trebleArt = art.querySelector('.treble-art');
+  // bottom: the step (letter-name count; middle C = 28) that sits on the bottom line.
+  // tenor music is written an octave (7 steps) above how it sounds.
+  const CLEFS = {
+    treble: { glyph: '𝄞', y: 162, art: 'treble', bottom: 30, label: 'A five-line staff with a treble clef' },
+    tenor: { glyph: '𝄞', y: 162, art: 'tenor', bottom: 23, label: 'A five-line staff with a tenor clef: a treble clef with an 8 below, an octave lower' },
+    // sized so the clef's top just touches the top line and its tail stops a little above the bottom one
+    bass: { glyph: '𝄢', y: 162, size: 68.8, art: false, bottom: 18, label: 'A five-line staff with a bass clef' },
+  };
+  let clef = 'treble';
+
+  // your voice on this staff, with ledger lines as needed (bottom line y = 160, a step = 7.5)
+  const voice = staff.querySelector('.voice');
+  const ledgers = staff.querySelector('.ledgers');
+  // where the cursor is, across the staff (in the drawing's own units)
+  let cursorX = null;
+  const followCursor = e => {
+    const ctm = staff.getScreenCTM();
+    if (!ctm) return;
+    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    cursorX = Math.max(70, Math.min(860, pt.x));
+  };
+  fresh.addEventListener('pointermove', followCursor);
+  fresh.addEventListener('pointerdown', followCursor);
+  window.onVoice = (step, t) => {
+    if (fresh.hidden) return;
+    voice.classList.toggle('on', step != null);
+    if (step == null) { ledgers.innerHTML = ''; return; }
+    const bottom = CLEFS[clef].bottom;
+    const rel = Math.max(-12, Math.min(20, step - bottom));        // keep it on the page
+    // across: follow the cursor if it's been over the staff (so you can trace along the music), else drift in the middle
+    const y = 160 - rel * 7.5, x = cursorX != null ? cursorX : 330 + Math.sin(t / 700) * 8;
+    voice.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    const r = Math.round(rel), ys = [];
+    for (let k = -2; k >= r; k -= 2) ys.push(160 - k * 7.5);         // below the staff
+    for (let k = 10; k <= r; k += 2) ys.push(160 - k * 7.5);         // above it
+    ledgers.innerHTML = ys.map(ly => `<line x1="${x - 16}" x2="${x + 16}" y1="${ly}" y2="${ly}" />`).join('');
+  };
+
+  // ---- moving by step: a note that starts on middle C (step 28) and steps up or down the staff ----
+  const stepNote = staff.querySelector('.step-note');
+  const stepLedgers = staff.querySelector('.step-ledgers');
+  const NOTE_X = 250;
+  let noteStep = 28;
+  // in the tenor and bass clefs, everything (the stepping note and the songs) sits an octave lower
+  const pitchOf = st => st - (clef === 'treble' ? 0 : 7);
+  function placeNote() {
+    const rel = pitchOf(noteStep) - CLEFS[clef].bottom;          // steps above the bottom line
+    const y = 160 - rel * 7.5;
+    stepNote.style.transform = `translate(${NOTE_X}px, ${y}px)`;
+    stepNote.classList.toggle('on-c', pitchOf(noteStep) === 28);   // label it only while it's on middle C
+    const ys = [];
+    for (let k = -2; k >= rel; k -= 2) ys.push(160 - k * 7.5);   // ledger lines below the staff
+    for (let k = 10; k <= rel; k += 2) ys.push(160 - k * 7.5);    // and above it
+    stepLedgers.innerHTML = ys.map(ly => `<line x1="${NOTE_X - 16}" x2="${NOTE_X + 16}" y1="${ly}" y2="${ly}" />`).join('');
+  }
+  // ---- sound: a soft tone at the note's pitch ----
+  const soundBtn = fresh.querySelector('.sound-btn');
+  let soundOn = false, actx = null, sounding = null;   // the note that's ringing right now
+  const MAJOR = [0, 2, 4, 5, 7, 9, 11];
+  const midiOf = st => 12 * (Math.floor(st / 7) + 1) + MAJOR[((st % 7) + 7) % 7];   // step 28 → 60 (middle C)
+  window.playPitchStep = (st, secs) => playStep(st, secs, true);   // other pages can sing a note too
+  function playStep(st, secs = 0.7, always = false) {
+    if (!soundOn && !always) return;   // (clicking a note plays it even with the speaker off)
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    // cut off the previous note quickly, so fast steps stay separate instead of blurring together
+    if (sounding) {
+      const now = actx.currentTime;
+      sounding.gain.gain.cancelScheduledValues(now);
+      sounding.gain.gain.setValueAtTime(sounding.gain.gain.value, now);
+      sounding.gain.gain.linearRampToValueAtTime(0, now + 0.025);
+      sounding.osc.stop(now + 0.03);
+    }
+    const t = actx.currentTime + 0.03;
+    const osc = actx.createOscillator(), gain = actx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = 440 * Math.pow(2, (midiOf(st) - 69) / 12);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.25, t + 0.02);
+    gain.gain.setValueAtTime(0.25, t + Math.max(0.05, secs - 0.12));
+    gain.gain.linearRampToValueAtTime(0, t + secs);
+    osc.connect(gain).connect(actx.destination);
+    osc.start(t);
+    osc.stop(t + secs + 0.05);
+    sounding = { osc, gain };
+    osc.onended = () => { if (sounding && sounding.osc === osc) sounding = null; };
+  }
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundBtn.setAttribute('aria-pressed', String(soundOn));
+    soundBtn.setAttribute('aria-label', soundOn ? 'Stop playing the notes' : 'Play the notes');
+    soundBtn.title = soundOn ? 'sound on' : 'play the notes';
+    playStep(pitchOf(noteStep));   // hear where you are right away
+  });
+
+  function move(by) {
+    const rel = pitchOf(noteStep + by) - CLEFS[clef].bottom;
+    if (rel < -8 || rel > 16) return;                  // a few ledger lines either way, then stop
+    noteStep += by;
+    placeNote();
+    playStep(pitchOf(noteStep));
+  }
+  fresh.querySelectorAll('.step-buttons [data-move]').forEach(b => b.addEventListener('click', () => move(+b.dataset.move)));
+  stepNote.addEventListener('click', () => playStep(pitchOf(noteStep), 0.7, true));   // click the note to hear it
+  document.addEventListener('keydown', e => {
+    if (fresh.hidden || document.body.classList.contains('mapping')) return;
+    if (e.key === 'ArrowUp') { e.preventDefault(); move(1); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); move(-1); }
+  });
+
+  // ---- songs: written out with real rhythms, a time signature and barlines ----
+  // steps: middle C = 28, D = 29, E = 30, F = 31, G = 32, A = 33
+  // beats are in quarter notes: 0.5 eighth, 1 quarter, 1.5 dotted quarter, 2 half, 3 dotted half
+  // beams: groups of eighth notes (by index) that share a beam
+  const SONGS = {
+    mary: { time: [4, 4], bar: 4,
+            steps: [30, 29, 28, 29, 30, 30, 30, 29, 29, 29, 30, 32, 32],
+            beats: [1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 2],
+            words: 'Ma- ry had a lit- tle lamb, lit- tle lamb, lit- tle lamb',
+            arrows: [{ from: 10, to: 11, label: 'jump!' }] },   // the E up to the G in the last bar
+    ode:  { time: [4, 4], bar: 4,
+            steps: [30, 30, 31, 32, 32, 31, 30, 29, 28, 28, 29, 30, 30, 29, 29],
+            beats: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 0.5, 2], words: Array(15).fill('doo').join(' '),
+            // swapped in by "show me the real lyrics I can handle it"
+            realWords: 'Freu- de, schö- ner Gött- er- fun- ken, Toch- ter aus E- ly- si- um' },
+    london: { time: [4, 4], bar: 4,
+            steps: [32, 33, 32, 31, 30, 31, 32],   // just the first two bars
+            beats: [1, 1, 1, 1, 1, 1, 2],
+            words: 'Lon- don bridge is fall- ing down' },
+    // no lyrics, so the words don't give them away
+    mystery1: { time: [4, 4], bar: 4,
+            steps: [28, 29, 30, 31, 32, 31, 30, 30, 29, 30, 29, 28, 28],   // C D E F G F E E D E D C C
+            beats: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4], words: '' },
+    mystery2: { time: [4, 4], bar: 4,
+            steps: [28, 28, 29, 30, 31, 30, 29, 30, 31, 32, 31, 30, 30, 29, 28],   // C C D E F E D E F G F E E D C
+            beats: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2], words: '' },
+  };
+  const SECS_PER_BEAT = 0.45;                         // a quarter note, when the song plays
+  const songG = staff.querySelector('.song');
+  let song = null, songTimers = [], realLyrics = false;
+  const realBtn = document.getElementById('real-lyrics');
+  realBtn.addEventListener('click', () => { realLyrics = true; drawSong(false); });
+
+  function drawSong(animate) {
+    songTimers.forEach(clearTimeout); songTimers = [];
+    songG.innerHTML = '';
+    const away = song != null;
+    staff.classList.toggle('has-song', away);
+    stepNote.classList.toggle('away', away);
+    stepLedgers.classList.toggle('away', away);
+    realBtn.classList.remove('shown');
+    if (!song) return;
+    const data = SONGS[song];
+    const words = realLyrics && data.realWords ? data.realWords : data.words;
+    const noteGs = engrave(songG, { ...data, words }, CLEFS[clef].bottom, pitchOf, animate);
+    // songs with hidden real lyrics offer them once the melody is all there
+    const offer = data.realWords && !realLyrics;
+    const total = data.beats.reduce((a, b) => a + b, 0);
+    if (offer) {
+      if (animate) songTimers.push(setTimeout(() => realBtn.classList.add('shown'), (0.3 + total * SECS_PER_BEAT) * 1000 + 300));
+      else realBtn.classList.add('shown');
+    }
+    if (!animate) return;
+    const { steps, beats } = data;
+    // play it through in rhythm: each note appears (and sounds) on its beat
+    let at = 0.3;
+    steps.forEach((st, i) => {
+      const len = beats[i] * SECS_PER_BEAT;
+      songTimers.push(setTimeout(() => {
+        noteGs[i].classList.add('in', 'now');
+        playStep(pitchOf(st), Math.max(0.15, len * 0.92));
+        songTimers.push(setTimeout(() => noteGs[i].classList.remove('now'), Math.min(380, len * 900)));
+      }, at * 1000));
+      at += len;
+    });
+  }
+
+  // draws a song onto any staff (the time-signature page uses it too). bottom: the step on the bottom line
+  function engrave(target, data, bottom, pitch, animate) {
+    const { time, bar, steps, beats, beams = [], words, arrows = [] } = data;
+    const syl = words ? words.split(/\s+/) : [];
+    const yOf = st => 160 - (pitch(st) - bottom) * 7.5;
+    const relOf = st => pitch(st) - bottom;              // 0 = bottom line, 4 = middle line, 8 = top line
+    const NS = 'http://www.w3.org/2000/svg';
+    const add = (html, parent = target) => { const g = document.createElementNS(NS, 'g'); g.innerHTML = html; parent.append(g); return g; };
+
+    // time signature, just after the clef. hover either number for what it means
+    // (the explanation shows above the staff; the bottom one ends with a little picture of the beat note)
+    const ts = add(`
+      <g class="ts-part ts-top">
+        <rect class="ts-zone" x="122" y="100" width="32" height="30" />
+        <text class="time" x="138" y="122">${time[0]}</text>
+        <text class="ts-tip" x="124" y="82">this tells you there are ${time[0]} beats in a bar</text>
+      </g>
+      <g class="ts-part ts-bottom">
+        <rect class="ts-zone" x="122" y="130" width="32" height="30" />
+        <text class="time" x="138" y="152">${time[1]}</text>
+        <g class="ts-tip"><text x="124" y="82">this tells you the beat is a</text></g>
+      </g>`);
+    // draw the beat note right after the words (a quarter note for a bottom 4)
+    const tipG = ts.querySelector('.ts-bottom .ts-tip');
+    const tx = 124 + tipG.querySelector('text').getComputedTextLength() + 12, ty = 78;
+    const kind = { 2: 'half', 4: 'quarter', 8: 'eighth' }[time[1]] || 'quarter';
+    tipG.insertAdjacentHTML('beforeend',
+      `<ellipse class="tip-note${kind === 'half' ? ' open' : ''}" cx="${tx}" cy="${ty}" rx="5" ry="3.6" transform="rotate(-20 ${tx} ${ty})" />` +
+      `<line class="tip-stem" x1="${tx + 4.5}" x2="${tx + 4.5}" y1="${ty - 1}" y2="${ty - 22}" />` +
+      (kind === 'eighth' ? `<path class="tip-flag" d="M${tx + 4.5} ${ty - 22} c 1 6, 8 8, 6 16" />` : ''));
+
+    // horizontal spacing, the way engravers do it: longer notes get more room, but not in strict proportion
+    // (so short notes never crowd), plus a little room after every barline
+    const room = d => ({ 0.5: 1.35, 1: 1.8, 1.5: 2.1, 2: 2.35, 3: 2.7, 4: 3 })[d];
+    const total = beats.reduce((a, b) => a + b, 0), bars = total / bar;
+    const START = 175, END = 852, BAR_PAD = 16;
+    // (fill the staff, but don't let a short song sprawl across all of it)
+    const unit = Math.min(34, (END - START - bars * BAR_PAD) / beats.reduce((a, d) => a + room(d), 0));
+    const xs = [], barXs = [];
+    let x = START, sum = 0;
+    beats.forEach((d, i) => {
+      xs.push(x + 12);
+      x += room(d) * unit; sum += d;
+      if (Math.abs(sum / bar - Math.round(sum / bar)) < 1e-6) { barXs.push(x); x += BAR_PAD; }
+    });
+    barXs.forEach((bx, i) => {
+      const last = i === barXs.length - 1;
+      add(last
+        ? `<line class="bar" x1="${bx - 5}" x2="${bx - 5}" y1="100" y2="160" /><line class="bar thick" x1="${bx}" x2="${bx}" y1="100" y2="160" />`
+        : `<line class="bar" x1="${bx}" x2="${bx}" y1="100" y2="160" />`);
+    });
+
+    // stems: up for notes below the middle line, down from it and above; beamed groups share a direction
+    const up = steps.map(st => relOf(st) < 4);
+    const beamOf = {};
+    beams.forEach((grp, gi) => {
+      const dirUp = grp.reduce((a, i) => a + relOf(steps[i]), 0) / grp.length < 4;
+      grp.forEach(i => { up[i] = dirUp; beamOf[i] = gi; });
+    });
+    const STEM = 42;
+    const stemEnd = steps.map((st, i) => yOf(st) + (up[i] ? -STEM : STEM));
+    beams.forEach(grp => {          // beamed stems all reach the same height
+      const yEnd = up[grp[0]] ? Math.min(...grp.map(i => yOf(steps[i]) - STEM)) : Math.max(...grp.map(i => yOf(steps[i]) + STEM));
+      grp.forEach(i => { stemEnd[i] = yEnd; });
+    });
+
+    // lyrics on one line, below everything
+    const lowest = Math.max(160, ...steps.map((st, i) => Math.max(yOf(st) + 7, up[i] ? 0 : stemEnd[i])));
+    const lyricY = lowest + 18;
+
+    const noteGs = steps.map((st, i) => {
+      const nx = xs[i], y = yOf(st), rel = relOf(st), d = beats[i];
+      const hollow = d >= 2, dotted = d === 1.5 || d === 3;
+      const sx = up[i] ? nx + 6.8 : nx - 6.8;
+      let h = '';
+      for (let k = -2; k >= rel; k -= 2) h += `<line class="ledger" x1="${nx - 12}" x2="${nx + 12}" y1="${160 - k * 7.5}" y2="${160 - k * 7.5}" />`;
+      for (let k = 10; k <= rel; k += 2) h += `<line class="ledger" x1="${nx - 12}" x2="${nx + 12}" y1="${160 - k * 7.5}" y2="${160 - k * 7.5}" />`;
+      if (d === 4) {   // a whole note: wide open head, no stem
+        h += `<ellipse class="head" cx="${nx}" cy="${y}" rx="8.6" ry="5.8" />`;
+        h += `<ellipse class="hole" cx="${nx}" cy="${y}" rx="3.4" ry="4.8" transform="rotate(-35 ${nx} ${y})" />`;
+      } else {
+        h += `<ellipse class="head" cx="${nx}" cy="${y}" rx="7.6" ry="5.4" transform="rotate(-20 ${nx} ${y})" />`;
+        if (hollow) h += `<ellipse class="hole" cx="${nx}" cy="${y}" rx="5.4" ry="2.4" transform="rotate(-20 ${nx} ${y})" />`;
+      }
+      if (dotted) h += `<circle class="dot" cx="${nx + 13}" cy="${rel % 2 === 0 ? y - 3.75 : y}" r="2" />`;
+      if (d !== 4) h += `<line class="stem" x1="${sx}" x2="${sx}" y1="${y + (up[i] ? -1 : 1)}" y2="${stemEnd[i]}" />`;
+      if (d === 0.5 && beamOf[i] == null) {      // a lone eighth gets a flag
+        const e = stemEnd[i], dir = up[i] ? 1 : -1;
+        h += `<path class="flag" d="M${sx} ${e} C ${sx + 1} ${e + 9 * dir}, ${sx + 11} ${e + 13 * dir}, ${sx + 8} ${e + 27 * dir}" />`;
+      }
+      if (syl[i]) h += `<text class="lyric" x="${nx}" y="${lyricY}">${syl[i].replace(/[-,]$/, '')}</text>`;
+      const g = add(h);
+      g.setAttribute('class', 'n' + (animate ? '' : ' in'));
+      // click a note to hear it
+      g.addEventListener('click', () => {
+        playStep(pitch(st), Math.max(0.3, d * SECS_PER_BEAT * 0.92), true);
+        g.classList.add('now');
+        setTimeout(() => g.classList.remove('now'), 350);
+      });
+      return g;
+    });
+    // beams join their group (they appear with the group's last note)
+    beams.forEach(grp => {
+      const a = grp[0], b = grp[grp.length - 1];
+      const ax = up[a] ? xs[a] + 6.8 : xs[a] - 6.8, bx = up[b] ? xs[b] + 6.8 : xs[b] - 6.8;
+      const y = stemEnd[a], t = up[a] ? 5 : -5;
+      add(`<polygon class="beam" points="${ax},${y} ${bx},${y} ${bx},${y + t} ${ax},${y + t}" />`, noteGs[b]);
+    });
+
+    // arcing arrows over a leap (they appear with the note they land on)
+    arrows.forEach(({ from, to, label }) => {
+      // leave from the top of the first note (its stem tip, if the stem points up) and land on the second notehead
+      const ax = up[from] ? xs[from] + 6.8 : xs[from], ay = up[from] ? stemEnd[from] - 4 : yOf(steps[from]) - 9;
+      const bx = xs[to] - 4, by = yOf(steps[to]) - 9;
+      const clear = Math.min(ay, by, up[to] ? stemEnd[to] : Infinity);
+      const cx = (ax + bx) / 2, cy = clear - 26;
+      add(`<path class="jump" d="M${ax} ${ay} Q ${cx} ${cy} ${bx} ${by}" marker-end="url(#jump-head)" />` +
+          `<text class="jump-label" x="${cx}" y="${cy + 6}">${label}</text>`, noteGs[to]);
+    });
+
+    return noteGs;
+  }
+  // for other pages: a song by name, in treble clef, all at once
+  window.engraveSong = (target, name) => { target.innerHTML = ''; engrave(target, SONGS[name], 30, st => st, false); };
+
+  fresh.querySelectorAll('.song-choices button').forEach(b => b.addEventListener('click', () => {
+    song = song === b.dataset.song ? null : b.dataset.song;   // click again to clear it
+    realLyrics = false;   // each time a song comes up, it starts with its "doo"s
+    fresh.querySelectorAll('.song-choices button').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.song === song)));
+    drawSong(true);
+  }));
+
+  function setClef(name) {
+    const c = CLEFS[name];
+    clef = name;
+    placeNote();   // redraw for the new clef (an octave lower in tenor and bass)
+    if (song) drawSong(false);
+    fresh.querySelectorAll('.clef-switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.clef === name)));
+    art.classList.add('swapping');
+    setTimeout(() => {
+      glyph.textContent = c.glyph;
+      glyph.setAttribute('y', c.y);
+      glyph.setAttribute('x', name === 'bass' ? 72 : 70);
+      glyph.setAttribute('font-size', c.size || 80);
+      glyph.style.display = c.art ? 'none' : '';
+      tenorArt.style.display = c.art === 'tenor' ? '' : 'none';
+      trebleArt.style.display = c.art === 'treble' ? '' : 'none';
+      staff.setAttribute('aria-label', c.label);
+      art.classList.remove('swapping');
+    }, 250);
+  }
+  fresh.querySelectorAll('.clef-switch button').forEach(b => b.addEventListener('click', () => setClef(b.dataset.clef)));
+  tenorArt.style.display = 'none';
+  glyph.style.display = 'none';   // the page opens on the engraved treble clef
+  stepNote.style.transition = 'none';
+  placeNote();
+  requestAnimationFrame(() => { stepNote.style.transition = ''; });
+})();
+</script>
+<script>
+/* ---------- side quest: time signatures ---------- */
+(() => {
+  const page = document.getElementById('screen-time');
+  const fresh = document.getElementById('screen-fresh');
+  const quests = document.getElementById('fresh-quests');
+
+  // hovering (or tapping) the word "bar" brackets the two bars
+  const explain = page.querySelector('.ts-explain');
+  const barWord = explain.querySelector('.bar-word');
+  const showBars = on => explain.classList.toggle('showing-bars', on);
+  barWord.addEventListener('pointerenter', () => showBars(true));
+  barWord.addEventListener('pointerleave', () => showBars(false));
+  barWord.addEventListener('focus', () => showBars(true));
+  barWord.addEventListener('blur', () => showBars(false));
+
+  // hovering (or tapping) "what kind of note" opens a bubble of note values, each with its picture
+  const noteIcon = den => {
+    const flags = den === 8 ? 1 : den === 16 ? 2 : 0;
+    let h = `<svg class="note-icon" viewBox="0 0 18 28" aria-hidden="true">` +
+      `<ellipse class="${den <= 2 ? 'open' : 'fill'}" cx="6.5" cy="22" rx="5" ry="3.6" transform="rotate(-20 6.5 22)" />` +
+      `<line class="line" x1="11" x2="11" y1="21" y2="3" />`;
+    for (let f = 0; f < flags; f++) h += `<path class="line" d="M11 ${3 + f * 5} c 1 4, 6 5, 5 11" />`;
+    return h + '</svg>';
+  };
+  const bubble = document.getElementById('note-bubble');
+  // each row: "4 = ¼ = quarter note" (the fraction stacked, one number over the other), then its picture
+  bubble.querySelectorAll('.nb-row').forEach(r => {
+    const den = +r.dataset.den;
+    r.innerHTML = `<span class="nb-text" aria-label="${den} equals one ${den === 2 ? 'half' : den === 4 ? 'quarter' : den + 'th'} equals ${r.dataset.name}">` +
+      `<span>${den} =</span><span class="frac"><span class="over">1</span><span class="under">${den}</span></span><span>= ${r.dataset.name}</span></span>` +
+      noteIcon(den);
+  });
+  const noteWord = explain.querySelector('.note-word');
+  const openBubble = on => {
+    if (on) {   // just under the words
+      const w = noteWord.getBoundingClientRect(), p = page.getBoundingClientRect();
+      bubble.style.left = `${w.left - p.left}px`;
+      bubble.style.top = `${w.bottom - p.top + 10}px`;
+    }
+    bubble.classList.toggle('open', on);
+  };
+  noteWord.addEventListener('pointerenter', () => openBubble(true));
+  noteWord.addEventListener('pointerleave', () => openBubble(false));
+  noteWord.addEventListener('focus', () => openBubble(true));
+  noteWord.addEventListener('blur', () => openBubble(false));
+
+  // ---- the basket: drag quarter notes onto the staff ----
+  // staff: top line y 60 … bottom line y 140 (E4), a step is 10. notes can sit from the space above the
+  // staff to the space below it, anywhere across the two bars.
+  const NS = 'http://www.w3.org/2000/svg';
+  const basket = explain.querySelector('.basket');
+  const placed = explain.querySelector('.placed');
+  const carried = explain.querySelector('.carried');
+  const STAFF = { x1: 300, x2: 616, y1: 30, y2: 172 };
+  const toSvg = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(explain.getScreenCTM().inverse());
+  const snapY = y => Math.max(50, Math.min(150, Math.round(y / 10) * 10));
+  const onStaff = p => p.x >= STAFF.x1 && p.x <= STAFF.x2 && p.y >= STAFF.y1 && p.y <= STAFF.y2;
+  const overBasket = p => p.x >= 458 && p.x <= 596 && p.y >= 176 && p.y <= 276;
+
+  // a quarter note at (x, y): stem up below the middle line, down from it and above
+  function drawNote(g, x, y) {
+    const up = y > 100;
+    g.setAttribute('transform', `translate(${x} ${y})`);
+    g.innerHTML = `<rect class="hit" x="-14" y="${up ? -60 : -12}" width="28" height="72" />` +
+      `<ellipse rx="10" ry="7.2" transform="rotate(-20)" />` +
+      (up ? `<line x1="9.2" y1="-2" x2="9.2" y2="-56" />` : `<line x1="-9.2" y1="2" x2="-9.2" y2="56" />`);
+  }
+
+  let drag = null;   // { g, from }
+  function pickUp(e, existing) {
+    e.preventDefault();
+    const g = existing || document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'q-note');
+    carried.append(g);
+    drag = { g };
+    moveTo(e);
+    explain.setPointerCapture?.(e.pointerId);
+  }
+  function moveTo(e) {
+    if (!drag) return;
+    const p = toSvg(e);
+    const inside = onStaff(p);
+    drawNote(drag.g, p.x, inside ? snapY(p.y) : p.y);    // snaps to a line or space while it's over the staff
+    drag.g.classList.toggle('loose', !inside);
+    basket.classList.toggle('over', overBasket(p));
+  }
+  function drop(e) {
+    if (!drag) return;
+    const p = toSvg(e), g = drag.g;
+    drag = null;
+    basket.classList.remove('over');
+    if (onStaff(p)) {
+      const y = snapY(p.y);
+      drawNote(g, Math.max(STAFF.x1 + 12, Math.min(STAFF.x2 - 12, p.x)), y);
+      g.classList.remove('loose');
+      placed.append(g);
+      g.classList.add('landed');
+      setTimeout(() => g.classList.remove('landed'), 400);
+      // and sing it: the bottom line is E4 (step 30), each 10 up is one step higher
+      if (window.playPitchStep) window.playPitchStep(30 + (140 - y) / 10, 0.5);
+    } else {
+      g.remove();   // dropped anywhere else (or back in the basket): it goes back in the basket
+    }
+  }
+  basket.addEventListener('pointerdown', e => pickUp(e));
+  placed.addEventListener('pointerdown', e => {
+    const g = e.target.closest('.q-note');
+    if (g) pickUp(e, g);
+  });
+  explain.addEventListener('pointermove', moveTo);
+  explain.addEventListener('pointerup', drop);
+  explain.addEventListener('pointercancel', drop);
+
+  // getting there and back
+  document.getElementById('quest-time').addEventListener('click', () => {
+    fresh.hidden = true;
+    quests.hidden = true;
+    page.hidden = false;
+    window.scrollTo(0, 0);
+  });
+  window.leaveTime = () => {
+    page.hidden = true;
+    fresh.hidden = false;
+    quests.hidden = false;
+  };
+  page.querySelector('.back-from-time').addEventListener('click', () => { window.leaveTime(); window.scrollTo(0, 0); });
+})();
+</script>
+<script>
+/* ---------- the journey map ---------- */
+(() => {
+  const body = document.body;
+  const overlay = document.querySelector('.journey');
+  const visited = { higher: false, clefs: false, same: false, time: false };
+  let started = false;
+  document.getElementById('next').addEventListener('click', () => { started = true; });
+  document.getElementById('higher').addEventListener('click', () => { visited.higher = true; });
+  document.getElementById('quest-clefs').addEventListener('click', () => { visited.clefs = true; });
+  document.getElementById('quest-time').addEventListener('click', () => { visited.time = true; });
+  document.getElementById('quest-same').addEventListener('click', () => { visited.same = true; });
+
+  function draw() {
+    const onClefs = !document.getElementById('screen-clefs').hidden;
+    const onFresh = !document.getElementById('screen-fresh').hidden;
+    const onTime = !document.getElementById('screen-time').hidden;
+    const here = onTime ? 'time' : onFresh ? 'fresh' : onClefs ? 'clefs' : started ? 'ranges' : 'sing';
+
+    overlay.querySelectorAll('.node').forEach(n => {
+      const id = n.dataset.node;
+      n.classList.toggle('here', id === here);
+      if (n.classList.contains('quest')) n.classList.toggle('done', visited[id]);
+    });
+  }
+  function open() {
+    draw();
+    body.classList.add('mapping');
+    overlay.setAttribute('aria-hidden', 'false');
+    overlay.querySelector('.close').focus();
+  }
+  function close() {
+    body.classList.remove('mapping');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+  // click a bubble to go straight there
+  const staffShown = () => document.getElementById('screen-clefs').hidden && document.getElementById('screen-fresh').hidden;
+  const toStaff = () => {
+    if (!document.getElementById('screen-time').hidden) window.leaveTime();
+    if (!document.getElementById('screen-clefs').hidden) document.querySelector('.back-to-staff').click();
+    if (!document.getElementById('screen-fresh').hidden) window.leaveFresh();
+  };
+  const GO = {
+    sing: () => location.reload(),   // back to the very start
+    ranges: () => {
+      toStaff();
+      if (!started) document.getElementById('next').click();
+      window.scrollTo(0, 0);
+    },
+    higher: () => {
+      toStaff();
+      document.getElementById('higher').click();
+      window.scrollTo(0, 0);
+    },
+    clefs: () => { toStaff(); document.getElementById('quest-clefs').click(); },
+    fresh: () => { toStaff(); document.getElementById('keep-going').click(); },
+    time: () => { toStaff(); document.getElementById('keep-going').click(); document.getElementById('quest-time').click(); },
+    same: () => {
+      toStaff();
+      document.getElementById('quest-same').click();
+      window.scrollTo(0, 0);
+    },
+  };
+  overlay.querySelectorAll('.node').forEach(n => n.addEventListener('click', () => {
+    close();
+    GO[n.dataset.node]();
+  }));
+
+  document.querySelector('.map-btn').addEventListener('click', () => (body.classList.contains('mapping') ? close() : open()));
+  overlay.querySelector('.close').addEventListener('click', close);
+  overlay.addEventListener('click', e => { if (e.target === overlay) close(); });   // click the empty background to close
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && body.classList.contains('mapping')) close(); });
+})();
+</script>
+<script>
+(() => {
+  const root = document.documentElement;
+  const btn = document.querySelector('.theme-toggle');
+  const isDark = () => root.dataset.theme === 'dark';
+  const render = () => {
+    btn.textContent = isDark() ? '☼' : '☾';
+    btn.title = isDark() ? 'Light mode' : 'Dark mode';
+  };
+  btn.addEventListener('click', () => {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

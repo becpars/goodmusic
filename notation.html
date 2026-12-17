@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sing It Down</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=Noto+Music&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Apply a saved light/dark choice before the page paints (shared with the blog)
+    try {
+      const saved = localStorage.getItem('theme');
+      if (saved) document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style>
+    /* Same palette as the blog and the sight-singing page */
+    :root {
+      --note: #5e8a68;      /* soft green: your voice */
+      --rec: #b8574a;       /* muted red: recording */
+      --text: #565f75;
+      --muted: #838a9d;
+      --bg: #f1ebe1;
+      --accent: #3b4560;
+      --rule: rgba(86, 95, 117, 0.15);
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --note: #93b89b;
+      --rec: #d98579;
+      --text: #b2ab9f;
+      --muted: #7f889c;
+      --bg: #252c3c;
+      --accent: #cfc8bb;
+      --rule: rgba(178, 171, 159, 0.12);
+    }
+
+    body { background: var(--bg); transition: background-color 0.3s ease, color 0.3s ease; }
+    a { color: var(--text); }
+    a.back { font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 13px; }
+
+    .theme-toggle, .theme-toggle:hover, .theme-toggle:focus, .theme-toggle:active {
+      position: absolute; top: 2.6rem; right: 1.5rem; margin: 0; padding: 0.25rem 0.5rem;
+      background: none; border: none; color: var(--muted); font-size: 1.1rem; line-height: 1; cursor: pointer;
+    }
+    .theme-toggle:hover { color: var(--accent); }
+
+    .wrap { position: relative; left: auto; top: auto; transform: none; max-width: 1000px; margin: 0 auto; padding: 3rem 1.5rem 0; text-align: left; }
+
+    .page {
+      max-width: 1000px; margin: 0 auto; padding: 1.5rem 1.5rem 5rem;
+      font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 13px; line-height: 1.7;
+      display: flex; flex-direction: column; align-items: center;
+    }
+
+    /* ---------- "headphones help!" ---------- */
+    .headphones { display: flex; align-items: center; gap: 0.45rem; margin: 0; font-size: 12px; color: var(--muted); }
+    .headphones svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+
+    /* ---------- the controls ---------- */
+    .controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.6rem 1rem; margin: 1rem 0 1.5rem; }
+    .control { display: flex; align-items: center; gap: 0.4rem; font-size: 11px; color: var(--muted); }
+    .controls select, .controls input,
+    .controls button, .controls button:hover, .controls button:focus, .controls button:active {
+      font-family: inherit; font-size: 12px; margin: 0; padding: 0.3rem 0.55rem;
+      color: var(--text); background: transparent; border: 1px solid var(--rule); border-radius: 6px;
+    }
+    .controls button { cursor: pointer; }
+    .controls button:hover, .controls select:hover { border-color: var(--muted); }
+    .controls input[type="number"] { width: 4.2rem; }
+    .controls select { cursor: pointer; }
+    .controls select option { background: var(--bg); color: var(--text); }
+    .clef-toggle button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+    .clef-toggle { display: flex; gap: 0.3rem; }
+
+    /* ---------- the staff ---------- */
+    .systems { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+    .system { max-width: 100%; height: auto; display: block; overflow: visible; }
+    .system .staff-line, .system .barline, .system .ledger { stroke: var(--text); stroke-width: 1.1; }
+    .system .barline.thick { stroke-width: 3.5; }
+    .system .clef-art { fill: var(--text); }
+    .system .glyph { font-family: "Noto Music", serif; fill: var(--text); }
+    .system .time { font-family: "Times New Roman", Times, serif; font-variant-numeric: lining-nums; font-weight: 700; font-size: 27px; fill: var(--text); text-anchor: middle; }
+    .system .head, .system .dot { fill: var(--text); }
+    .system .hole { fill: var(--bg); }
+    .system .stem { stroke: var(--text); stroke-width: 1.2; }
+    .system .beam { fill: var(--text); }
+    .system .flag { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; }
+    .system .tie { fill: none; stroke: var(--text); stroke-width: 1.3; }
+    .system .playhead { stroke: var(--rec); stroke-width: 1.6; }
+    .system .trace { fill: var(--note); opacity: 0.55; }
+    .system .voice .head { fill: var(--note); }
+    .system .voice { transition: opacity 0.2s ease; opacity: 0; }
+    .system .voice.on { opacity: 1; }
+    .system .countdown { font-family: "IBM Plex Mono", "Courier New", monospace; font-size: 54px; font-weight: 600; fill: var(--rec); text-anchor: middle; opacity: 0.85; }
+
+    /* ---------- mic + record ---------- */
+    .buttons { display: flex; align-items: center; gap: 1.2rem; margin-top: 1.8rem; }
+    .round, .round:hover, .round:focus, .round:active {
+      display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; margin: 0; padding: 0;
+      border-radius: 50%; border: 1px solid var(--muted); background: transparent; color: var(--text); cursor: pointer;
+      transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.15s ease;
+    }
+    .round:hover { transform: scale(1.05); border-color: var(--text); }
+    .round svg { width: 24px; height: 24px; }
+    #mic svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+    #mic.on { background: var(--note); border-color: var(--note); color: var(--bg); }
+    #record .dot-icon { fill: var(--rec); }
+    #record .stop-icon { fill: var(--bg); display: none; }
+    #record.on { background: var(--rec); border-color: var(--rec); }
+    #record.on .dot-icon { display: none; }
+    #record.on .stop-icon { display: inline; }
+    .status { min-height: 1.4rem; margin: 0.8rem 0 0; font-size: 11px; color: var(--muted); text-align: center; }
+
+    @media (max-width: 768px) {
+      .wrap { padding: 2rem 1rem 0; }
+      .theme-toggle, .theme-toggle:hover, .theme-toggle:focus, .theme-toggle:active { top: 1.6rem; right: 1rem; }
+      .page { padding: 1rem 1rem 4rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a href="index.html" class="back">&larr; home</a>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode"></button>
+  </div>
+
+  <main class="page">
+    <p class="headphones">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3" /><rect x="3" y="14" width="4.5" height="7" rx="1.6" /><rect x="16.5" y="14" width="4.5" height="7" rx="1.6" /></svg>
+      Headphones help!
+    </p>
+    <div class="controls">
+      <div class="control clef-toggle" role="group" aria-label="Clef">
+        <button type="button" data-clef="treble" aria-pressed="true">treble</button>
+        <button type="button" data-clef="bass" aria-pressed="false">bass</button>
+      </div>
+      <label class="control">time
+        <select id="time">
+          <option value="4/4" selected>4/4</option><option value="3/4">3/4</option><option value="2/4">2/4</option>
+          <option value="2/2">2/2</option><option value="5/4">5/4</option><option value="6/8">6/8</option>
+          <option value="3/8">3/8</option><option value="9/8">9/8</option><option value="12/8">12/8</option><option value="7/8">7/8</option>
+        </select>
+      </label>
+      <label class="control">key
+        <select id="key">
+          <option value="0" selected>C major / A minor</option>
+          <option value="1">G major / E minor (1♯)</option><option value="2">D major / B minor (2♯)</option>
+          <option value="3">A major / F♯ minor (3♯)</option><option value="4">E major / C♯ minor (4♯)</option>
+          <option value="5">B major / G♯ minor (5♯)</option><option value="6">F♯ major / D♯ minor (6♯)</option>
+          <option value="7">C♯ major / A♯ minor (7♯)</option>
+          <option value="-1">F major / D minor (1♭)</option><option value="-2">B♭ major / G minor (2♭)</option>
+          <option value="-3">E♭ major / C minor (3♭)</option><option value="-4">A♭ major / F minor (4♭)</option>
+          <option value="-5">D♭ major / B♭ minor (5♭)</option><option value="-6">G♭ major / E♭ minor (6♭)</option>
+          <option value="-7">C♭ major / A♭ minor (7♭)</option>
+        </select>
+      </label>
+      <label class="control">tempo <input id="tempo" type="number" min="30" max="240" value="80"> bpm</label>
+      <label class="control">quantize to
+        <select id="quantize">
+          <option value="1">quarter notes</option><option value="0.5">eighth notes</option>
+          <option value="0.25" selected>sixteenth notes</option><option value="0.125">32nd notes</option>
+          <option value="0.0625">64th notes</option><option value="0.03125">128th notes</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="systems" aria-live="polite"></div>
+
+    <div class="buttons">
+      <button type="button" class="round" id="mic" aria-label="Turn on the microphone" title="microphone">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0" />
+          <line x1="12" y1="17.5" x2="12" y2="21" /><line x1="8.5" y1="21" x2="15.5" y2="21" />
+        </svg>
+      </button>
+      <button type="button" class="round" id="record" aria-label="Record" title="record">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle class="dot-icon" cx="12" cy="12" r="7" /><rect class="stop-icon" x="7" y="7" width="10" height="10" rx="1.5" />
+        </svg>
+      </button>
+    </div>
+    <p class="status" aria-live="polite">turn on the mic to see your voice on the staff</p>
+  </main>
+
+<script>
+(() => {
+  /* =====================================================================
+     settings
+     ===================================================================== */
+  const NS = 'http://www.w3.org/2000/svg';
+  const systemsEl = document.querySelector('.systems');
+  const statusEl = document.querySelector('.status');
+  const micBtn = document.getElementById('mic');
+  const recBtn = document.getElementById('record');
+  const timeSel = document.getElementById('time');
+  const keySel = document.getElementById('key');
+  const tempoIn = document.getElementById('tempo');
+  const quantSel = document.getElementById('quantize');
+
+  let clef = 'treble';
+  const settings = () => {
+    const [num, den] = timeSel.value.split('/').map(Number);
+    return {
+      clef, num, den,
+      barQ: num * 4 / den,                                     // a bar, in quarter notes
+      key: +keySel.value,                                      // + sharps, - flats
+      bpm: Math.max(30, Math.min(240, +tempoIn.value || 80)),  // beats per minute (the beat is the bottom number's note)
+      grid: +quantSel.value,                                   // smallest note, in quarter notes
+    };
+  };
+  const secPerQuarter = s => (60 / s.bpm) * (s.den / 4);
+
+  /* =====================================================================
+     staff geometry: line spacing 12, so a "step" (line to space) is 6
+     steps count letter names: middle C = 28. treble bottom line E4 = 30, bass bottom line G2 = 18
+     ===================================================================== */
+  const SP = 12, HALF = 6, STAFF_H = SP * 4;
+  const TOP = 46;                         // y of the top line, inside each system
+  const BOTTOM_Y = TOP + STAFF_H;         // y of the bottom line
+  const SYS_H = 150;                      // each system's height
+  const bottomStep = c => (c === 'treble' ? 30 : 18);
+  const yOfStep = (step, c) => BOTTOM_Y - (step - bottomStep(c)) * HALF;
+
+  // key signature positions (steps), in the usual order
+  const SHARP_STEPS = [38, 35, 39, 36, 33, 37, 34];   // F C G D A E B (treble)
+  const FLAT_STEPS = [34, 37, 33, 36, 32, 35, 31];    // B E A D G C F (treble)
+  const SHARP_LETTERS = [3, 0, 4, 1, 5, 2, 6];        // F C G D A E B as letter indexes (C=0 … B=6)
+  const FLAT_LETTERS = [6, 2, 5, 1, 4, 0, 3];
+
+  // how each letter is altered by the key: +1 sharp, -1 flat
+  function keyAlters(key) {
+    const alt = [0, 0, 0, 0, 0, 0, 0];
+    if (key > 0) SHARP_LETTERS.slice(0, key).forEach(l => { alt[l] = 1; });
+    if (key < 0) FLAT_LETTERS.slice(0, -key).forEach(l => { alt[l] = -1; });
+    return alt;
+  }
+
+  // spell a MIDI note in a key: { step, letter, alter }
+  const NAT_PC = [0, 2, 4, 5, 7, 9, 11];
+  function spell(midi, key) {
+    const pc = ((midi % 12) + 12) % 12, alt = keyAlters(key);
+    const options = NAT_PC.map((n, letter) => {
+      let a = pc - n;
+      if (a > 6) a -= 12;
+      if (a < -6) a += 12;
+      return { letter, alter: a };
+    }).filter(o => Math.abs(o.alter) <= 1);
+    const pick = options.find(o => o.alter === alt[o.letter])                 // in the key: no accidental
+      || options.find(o => o.alter === 0)                                     // else a plain letter (with a natural sign)
+      || options.find(o => o.alter === (key < 0 ? -1 : 1))                    // else flats in flat keys, sharps otherwise
+      || options[0];
+    const octave = Math.floor((midi - pick.alter) / 12) - 1;
+    return { step: octave * 7 + pick.letter, letter: pick.letter, alter: pick.alter };
+  }
+
+  // a continuous staff position for a sung pitch (for the floating note), sharps between letters
+  const DIATONIC = [0, 0.5, 1, 1.5, 2, 3, 3.5, 4, 4.5, 5, 5.5, 6];
+  function stepOfMidi(m) {
+    const lo = Math.floor(m), frac = m - lo;
+    const at = x => (Math.floor(x / 12) - 1) * 7 + DIATONIC[((x % 12) + 12) % 12];
+    return at(lo) + (at(lo + 1) - at(lo)) * frac;
+  }
+
+  /* =====================================================================
+     drawing one system (a line of music)
+     ===================================================================== */
+  let maskCount = 0;
+  // header: clef, key signature, (time signature) — returns the x where the music starts
+  function header(svg, s, withTime) {
+    let h = '';
+    const id = 'treble-mask-' + (++maskCount);
+    if (s.clef === 'treble') {
+      const K = (SP * 4) / 216, y = TOP + (18 - 113.5) * K;
+      h += `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="-60" width="2000" height="400">
+              <image href="static/treble-clef.png" x="12" y="${y.toFixed(2)}" width="${(157 * K).toFixed(2)}" height="${(406 * K).toFixed(2)}" /></mask>
+            <rect class="clef-art" x="12" y="${y.toFixed(2)}" width="${(157 * K).toFixed(2)}" height="${(406 * K).toFixed(2)}" mask="url(#${id})" />`;
+    } else {
+      h += `<text class="glyph" x="13" y="${(TOP + 49.6 * SP / 15).toFixed(1)}" font-size="${(68.8 * SP / 15).toFixed(1)}">𝄢</text>`;
+    }
+    let x = 52;
+    const shift = s.clef === 'treble' ? 0 : -14;
+    if (s.key > 0) SHARP_STEPS.slice(0, s.key).forEach(st => {
+      h += `<text class="glyph" x="${x}" y="${yOfStep(st + shift, s.clef) + 5}" font-size="19">♯</text>`; x += 10;
+    });
+    if (s.key < 0) FLAT_STEPS.slice(0, -s.key).forEach(st => {
+      h += `<text class="glyph" x="${x}" y="${yOfStep(st + shift, s.clef) + 3}" font-size="19">♭</text>`; x += 10;
+    });
+    x += 6;
+    if (withTime) {
+      h += `<text class="time" x="${x + 9}" y="${TOP + 22}">${s.num}</text><text class="time" x="${x + 9}" y="${TOP + 46}">${s.den}</text>`;
+      x += 26;
+    }
+    svg.insertAdjacentHTML('beforeend', h);
+    return x + 8;
+  }
+
+  function staffLines(svg, x1, x2) {
+    let h = '';
+    for (let i = 0; i < 5; i++) h += `<line class="staff-line" x1="${x1}" x2="${x2}" y1="${TOP + i * SP}" y2="${TOP + i * SP}" />`;
+    svg.insertAdjacentHTML('beforeend', h);
+  }
+
+  function newSystemSvg() {
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'system');
+    svg.setAttribute('role', 'img');
+    return svg;
+  }
+  // size a system to exactly what it shows (one unit = one pixel, shrinking on small screens), so it sits centred
+  function fitSystem(svg, width) {
+    svg.setAttribute('viewBox', `0 0 ${width} ${SYS_H}`);
+    svg.style.width = width + 'px';
+  }
+
+  /* =====================================================================
+     the live staff (before and while recording)
+     ===================================================================== */
+  const BAR_W = 250;          // width of one bar on screen
+  const live = {};            // svg + bits that move every frame
+  function drawLive(visibleBars = 1, firstBar = 0) {
+    const s = settings();
+    systemsEl.innerHTML = '';
+    const svg = newSystemSvg();
+    const x0 = header(svg, s, true);
+    const x2 = x0 + visibleBars * BAR_W;
+    fitSystem(svg, x2 + 8);
+    staffLines(svg, 6, x2);
+    let h = `<line class="barline" x1="6" x2="6" y1="${TOP}" y2="${BOTTOM_Y}" />`;
+    for (let b = 1; b <= visibleBars; b++) h += `<line class="barline" x1="${x0 + b * BAR_W}" x2="${x0 + b * BAR_W}" y1="${TOP}" y2="${BOTTOM_Y}" />`;
+    h += `<g class="trace"></g><g class="ledgers"></g>
+          <g class="voice"><ellipse class="head" rx="6.6" ry="4.6" transform="rotate(-20)" /></g>
+          <line class="playhead" x1="0" x2="0" y1="${TOP - 16}" y2="${BOTTOM_Y + 16}" visibility="${rec.started ? 'visible' : 'hidden'}" />
+          <text class="countdown" x="${x0 + visibleBars * BAR_W / 2}" y="${TOP + 42}"></text>`;
+    svg.insertAdjacentHTML('beforeend', h);
+    systemsEl.append(svg);
+    Object.assign(live, {
+      svg, x0, visibleBars, firstBar, s,
+      voice: svg.querySelector('.voice'), ledgers: svg.querySelector('.ledgers'),
+      trace: svg.querySelector('.trace'), playhead: svg.querySelector('.playhead'), countdown: svg.querySelector('.countdown'),
+    });
+  }
+
+  function ledgerLinesFor(step, x, c) {
+    const rel = Math.round(step) - bottomStep(c);
+    let h = '';
+    for (let k = -2; k >= rel; k -= 2) h += `<line class="ledger" x1="${x - 11}" x2="${x + 11}" y1="${BOTTOM_Y - k * HALF}" y2="${BOTTOM_Y - k * HALF}" />`;
+    for (let k = 10; k <= rel; k += 2) h += `<line class="ledger" x1="${x - 11}" x2="${x + 11}" y1="${BOTTOM_Y - k * HALF}" y2="${BOTTOM_Y - k * HALF}" />`;
+    return h;
+  }
+
+  /* =====================================================================
+     the microphone: pitch detection (autocorrelation, good for one voice or instrument)
+     ===================================================================== */
+  let ctx = null, stream = null, analyser = null, buf = null, raf = 0;
+  let heard = null, heardRms = 0, smoothStep = null, lastHeardAt = 0;
+
+  // returns { f: frequency (or -1 if nothing clear), rms: loudness right now }
+  // (pitch needs the whole ~43ms window; loudness uses just the newest ~11ms, so quick dips between notes show up)
+  function detectPitch(b, rate) {
+    let size = b.length, all = 0, rms = 0;
+    for (let i = 0; i < size; i++) all += b[i] * b[i];
+    for (let i = size - 512; i < size; i++) rms += b[i] * b[i];
+    all = Math.sqrt(all / size);
+    rms = Math.sqrt(rms / 512);
+    const none = { f: -1, rms };
+    if (all < 0.012) return none;
+    let r1 = 0, r2 = size - 1;
+    for (let i = 0; i < size / 2; i++) if (Math.abs(b[i]) < 0.2) { r1 = i; break; }
+    for (let i = 1; i < size / 2; i++) if (Math.abs(b[size - i]) < 0.2) { r2 = size - i; break; }
+    b = b.slice(r1, r2); size = b.length;
+    const c = new Float32Array(size);
+    for (let lag = 0; lag < size; lag++) { let sum = 0; for (let j = 0; j < size - lag; j++) sum += b[j] * b[j + lag]; c[lag] = sum; }
+    let d = 0;
+    while (d < size - 1 && c[d] > c[d + 1]) d++;
+    let best = -1, pos = -1;
+    for (let i = d; i < size; i++) if (c[i] > best) { best = c[i]; pos = i; }
+    if (pos <= 0 || pos >= size - 1) return none;
+    const x1 = c[pos - 1], x2 = c[pos], x3 = c[pos + 1];
+    const a = (x1 + x3 - 2 * x2) / 2, bb = (x3 - x1) / 2;
+    const f = rate / (a ? pos - bb / (2 * a) : pos);
+    return { f: f > 55 && f < 1400 ? f : -1, rms };
+  }
+
+  async function micOn() {
+    if (stream) return true;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    } catch (e) {
+      statusEl.textContent = "I couldn't hear the mic. Check that this page is allowed to use it.";
+      return false;
+    }
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state !== 'running') await ctx.resume();
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    buf = new Float32Array(analyser.fftSize);
+    ctx.createMediaStreamSource(stream).connect(analyser);
+    micBtn.classList.add('on');
+    micBtn.setAttribute('aria-label', 'Turn off the microphone');
+    if (!rec.on) statusEl.textContent = 'sing or play something. press ● to record';
+    raf = requestAnimationFrame(frame);
+    return true;
+  }
+  function micOff() {
+    if (rec.on) stopRecording();
+    cancelAnimationFrame(raf);
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null;
+    heard = null;
+    micBtn.classList.remove('on');
+    micBtn.setAttribute('aria-label', 'Turn on the microphone');
+    if (live.voice) { live.voice.classList.remove('on'); live.ledgers.innerHTML = ''; }
+    statusEl.textContent = 'turn on the mic to see your voice on the staff';
+  }
+  micBtn.addEventListener('click', () => (stream ? micOff() : micOn()));
+
+  // every frame: listen, move the floating note, and (while recording) move the beat line
+  function frame(t) {
+    analyser.getFloatTimeDomainData(buf);
+    const { f, rms } = detectPitch(buf, ctx.sampleRate);
+    heard = f > 0 ? 69 + 12 * Math.log2(f / 440) : null;
+    heardRms = rms;
+    if (heard != null) {
+      const target = stepOfMidi(heard);
+      smoothStep = smoothStep == null || t - lastHeardAt > 300 ? target : smoothStep + (target - smoothStep) * 0.35;
+      lastHeardAt = t;
+    }
+    const showing = heard != null || t - lastHeardAt < 200;
+    if (rec.on) recordFrame();
+    if (live.svg && live.svg.isConnected) {
+      const x = rec.on && rec.started ? rec.playX : live.x0 + live.visibleBars * BAR_W / 2 + Math.sin(t / 700) * 6;
+      live.voice.classList.toggle('on', showing && smoothStep != null);
+      if (showing && smoothStep != null) {
+        const s = live.s;
+        const step = Math.max(bottomStep(s.clef) - 10, Math.min(bottomStep(s.clef) + 18, smoothStep));
+        live.voice.setAttribute('transform', `translate(${x.toFixed(1)} ${yOfStep(step, s.clef).toFixed(1)})`);
+        live.ledgers.innerHTML = ledgerLinesFor(step, x, s.clef);
+      } else live.ledgers.innerHTML = '';
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  /* =====================================================================
+     recording: count-in (4 clicks), then a metronome and a beat line across the staff
+     ===================================================================== */
+  const rec = { on: false, started: false, frames: [], t0: 0, timer: 0, clicksTo: 0, beat: 0 };
+  const LISTEN_LAG = 0.035;   // seconds: the pitch we hear now was sung a moment ago (the listening window is ~40ms)
+  let lastTake = null;   // { frames, s } of the most recent recording
+
+  function click(at, accent) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'square';
+    o.frequency.value = accent ? 1760 : 1175;
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(accent ? 0.16 : 0.1, at + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0008, at + 0.05);
+    o.connect(g).connect(ctx.destination);
+    o.start(at); o.stop(at + 0.06);
+  }
+
+  async function startRecording() {
+    if (!(await micOn())) return;
+    const s = settings();
+    rec.s = s;
+    rec.on = true;
+    rec.started = false;
+    rec.frames = [];
+    rec.trace = [];
+    recBtn.classList.add('on');
+    recBtn.setAttribute('aria-label', 'Stop recording');
+    [timeSel, keySel, tempoIn, quantSel].forEach(el => { el.disabled = true; });
+    drawLive(1, 0);
+    const beatSec = 60 / s.bpm;
+    const now = ctx.currentTime + 0.15;
+    // four counted clicks, then the music starts on the next beat
+    for (let i = 0; i < 4; i++) click(now + i * beatSec, i === 0);
+    rec.t0 = now + 4 * beatSec;
+    rec.beatSec = beatSec;
+    // you hear each click a little after it's played (a lot later on bluetooth headphones), and the mic hears you
+    // a little after you sing. take all of that off, so notes land where you meant them
+    const micLag = (stream.getAudioTracks()[0]?.getSettings?.().latency) || 0;
+    rec.lag = LISTEN_LAG + (ctx.outputLatency || 0) + (ctx.baseLatency || 0) + micLag;
+    rec.nextClick = 0;        // index of the next metronome beat to schedule (after the count-in)
+    statusEl.textContent = 'get ready…';
+    // keep the metronome going a little ahead of time
+    rec.timer = setInterval(() => {
+      const beatsPerBar = s.num;
+      while (rec.t0 + rec.nextClick * beatSec < ctx.currentTime + 0.25) {
+        click(rec.t0 + rec.nextClick * beatSec, rec.nextClick % beatsPerBar === 0);
+        rec.nextClick++;
+      }
+    }, 50);
+  }
+
+  function recordFrame() {
+    const s = rec.s, now = ctx.currentTime;
+    if (now < rec.t0) {   // counting in: 4, 3, 2, 1
+      const left = Math.ceil((rec.t0 - now) / rec.beatSec);
+      live.countdown.textContent = left >= 1 && left <= 4 ? left : '';
+      return;
+    }
+    if (!rec.started) {
+      rec.started = true;
+      live.countdown.textContent = '';
+      live.playhead.setAttribute('visibility', 'visible');
+      statusEl.textContent = 'recording… press ■ when you\'re done';
+    }
+    const elapsed = now - rec.t0;
+    rec.frames.push({ t: elapsed - rec.lag, midi: heard, rms: heardRms });
+    // where the beat line is: show up to 3 bars, then slide along like a marquee
+    const q = elapsed / secPerQuarter(s);
+    const bar = Math.floor(q / s.barQ);
+    const visible = Math.min(3, bar + 1);
+    const first = Math.max(0, bar - 2);
+    if (visible !== live.visibleBars || first !== live.firstBar) drawLive(visible, first);
+    rec.playX = live.x0 + (q - first * s.barQ) / s.barQ * BAR_W;
+    live.playhead.setAttribute('x1', rec.playX);
+    live.playhead.setAttribute('x2', rec.playX);
+    // a faint trail of what you've sung in the bars on screen
+    if (heard != null) rec.trace.push({ q, step: stepOfMidi(heard) });
+    const startQ = first * s.barQ;
+    live.trace.innerHTML = rec.trace.filter(p => p.q >= startQ).map(p =>
+      `<circle cx="${(live.x0 + (p.q - startQ) / s.barQ * BAR_W).toFixed(1)}" cy="${yOfStep(Math.max(bottomStep(s.clef) - 10, Math.min(bottomStep(s.clef) + 18, p.step)), s.clef).toFixed(1)}" r="1.6" />`).join('');
+  }
+
+  function stopRecording() {
+    clearInterval(rec.timer);
+    const took = rec.started && rec.frames.length > 0;
+    rec.on = false;
+    rec.started = false;
+    recBtn.classList.remove('on');
+    recBtn.setAttribute('aria-label', 'Record');
+    [timeSel, keySel, tempoIn, quantSel].forEach(el => { el.disabled = false; });
+    if (took) {
+      lastTake = { frames: rec.frames, s: rec.s };
+      showNotation();
+      statusEl.textContent = 'here\'s what you sang. change the quantize, clef or key to redraw it, or press ● to record again';
+    } else {
+      drawLive(1, 0);
+      statusEl.textContent = stream ? 'sing or play something. press ● to record' : 'turn on the mic to see your voice on the staff';
+    }
+  }
+  recBtn.addEventListener('click', () => (rec.on ? stopRecording() : startRecording()));
+
+  /* =====================================================================
+     turning the recording into notes
+     ===================================================================== */
+  // 1. find the notes: runs of singing, split where the pitch moves to a new note and stays there,
+  //    or where the sound dips and comes back (a new attack on the same pitch, like "da da")
+  // 2. snap each note's start and end to the grid; tiny gaps between notes (a breath, letting go early) are closed up
+  function transcribe(take, s) {
+    const g = s.grid, sec = secPerQuarter(take.s), gSec = g * sec;
+    const frames = take.frames.filter(f => f.t > -0.25);   // (a hair early on beat 1 is fine)
+    const median = a => { const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
+    const raw = [];
+    let cur = null, quietSince = null, off = [];
+    const finish = t => { if (cur) { cur.end = t; raw.push(cur); cur = null; } };
+    const begin = (t, ps, lv) => {
+      const peak = Math.max(...lv);
+      cur = { start: t, ps: [...ps], levels: [...lv], peak, peakAt: lv.indexOf(peak) };
+      off = [];
+    };
+    for (const f of frames) {
+      // a note fading away (its tail, the room ringing) counts as quiet once it's well below its peak
+      const fading = cur && f.midi != null && f.rms < cur.peak * 0.18;
+      if (f.midi == null || fading) {
+        if (quietSince == null) quietSince = f.t;
+        if (cur && f.t - quietSince >= 0.06) finish(quietSince);   // 60ms of quiet ends a note
+        off = [];
+        continue;
+      }
+      // coming back after a short quiet (a breath, a re-sung note): if it was quiet for 25ms or more, it's a new note
+      if (cur && quietSince != null && f.t - quietSince >= 0.025) finish(quietSince);
+      quietSince = null;
+      if (!cur) { begin(f.t, [f.midi], [f.rms]); continue; }
+      // a new attack: after reaching its full level, the sound dipped well below it and has just jumped back up
+      // (only dips after the loudest moment count — a note's first few frames are always quieter)
+      const sincePeak = cur.levels.slice(Math.max(cur.peakAt + 1, cur.levels.length - 8));
+      const dip = sincePeak.length ? Math.min(...sincePeak) : Infinity;
+      if (dip < cur.peak * 0.45 && f.rms > dip * 2.2 && f.rms > cur.peak * 0.55) {
+        finish(f.t); begin(f.t, [f.midi], [f.rms]); continue;
+      }
+      // a new pitch: three frames in a row (about 50ms) at least ¾ of a semitone away from where the note sits
+      const center = median(cur.ps.slice(-12));
+      if (Math.abs(f.midi - center) >= 0.75) {
+        off.push(f);
+        if (off.length >= 3 && Math.abs(median(off.map(o => o.midi)) - center) >= 0.75) {
+          const at = off[0].t, keep = off;
+          finish(at); begin(at, keep.map(o => o.midi), keep.map(o => o.rms));
+        }
+        continue;
+      }
+      off = [];
+      cur.ps.push(f.midi);
+      cur.levels.push(f.rms);
+      if (f.rms > cur.peak) { cur.peak = f.rms; cur.peakAt = cur.levels.length - 1; }
+    }
+    if (cur) finish(frames[frames.length - 1].t);
+
+    // too short to be a real note (a blip, a consonant): drop it
+    const minLen = Math.max(0.05, gSec * 0.4);
+    let notes = raw.filter(n => n.end - n.start >= minLen).map(n => ({
+      on: Math.max(0, Math.round(n.start / gSec)),
+      off: Math.round(n.end / gSec),
+      midi: Math.round(median(n.ps)),
+    }));
+    notes.forEach(n => { if (n.off <= n.on) n.off = n.on + 1; });
+    // two notes snapped onto the same start: keep the longer one
+    notes = notes.filter((n, i) => !notes.some((m, j) => j !== i && m.on === n.on && (m.off - m.on > n.off - n.on || (m.off - m.on === n.off - n.on && j < i))));
+    notes.sort((a, b) => a.on - b.on);
+    for (let i = 0; i < notes.length - 1; i++) {
+      const n = notes[i], next = notes[i + 1];
+      if (n.off > next.on) n.off = next.on;                                // no overlapping
+      if (next.on - n.off > 0 && (next.on - n.off) * g <= 0.25) n.off = next.on;   // close gaps of a sixteenth or less
+    }
+
+    // notes and the rests between them, in quarter notes
+    const events = [];
+    let at = 0;
+    notes.forEach(n => {
+      if (n.on * g > at + 1e-9) events.push({ start: at, dur: n.on * g - at, midi: null });
+      events.push({ start: n.on * g, dur: (n.off - n.on) * g, midi: n.midi });
+      at = n.off * g;
+    });
+    const endQ = Math.max(at, g);
+    const bars = Math.max(1, Math.ceil((endQ - 1e-9) / s.barQ));
+    if (bars * s.barQ - at > 1e-9) events.push({ start: at, dur: bars * s.barQ - at, midi: null });
+    return { events, bars };
+  }
+
+  // note values (in quarter notes) a length can be written with, longest first. dotted ones too
+  const BASES = [4, 2, 1, 0.5, 0.25, 0.125, 0.0625, 0.03125];
+  const VALUES = BASES.flatMap(b => [b * 1.5, b]).filter(v => v <= 6).sort((a, b) => b - a);
+  function writeAs(len) {   // e.g. 1.25 → [1, 0.25]
+    const out = [];
+    let left = len;
+    while (left > 1e-6) {
+      const v = VALUES.find(v => v <= left + 1e-6);
+      if (!v) break;
+      out.push(v);
+      left -= v;
+    }
+    return out;
+  }
+  const baseOf = v => BASES.find(b => Math.abs(b - v) < 1e-9 || Math.abs(b * 1.5 - v) < 1e-9);
+  const isDotted = v => !BASES.some(b => Math.abs(b - v) < 1e-9);
+
+  /* =====================================================================
+     drawing the finished notation: 3 bars per line
+     ===================================================================== */
+  const REST = { 4: '𝄻', 2: '𝄼', 1: '𝄽', 0.5: '𝄾', 0.25: '𝄿', 0.125: '𝅀', 0.0625: '𝅁', 0.03125: '𝅂' };
+  // each rest glyph's ink, measured in Noto Music at 34px: [above the baseline, below it (negative = above), width]
+  const REST_INK = { 4: [17.4, -12.9, 26.6], 2: [12.9, -8.3, 26.6], 1: [29.9, -4.2, 12.1], 0.5: [24.8, -9.1, 12.3],
+    0.25: [29, -5, 14.6], 0.125: [32.5, 0.1, 17], 0.0625: [36.8, 4.4, 19.4], 0.03125: [41, 8.7, 21.8] };
+  const REST_SIZE = SP * 4;   // the font's staff space is a quarter of its size
+  // a rest centred at x: the whole rest hangs from the 4th line, the half sits on the middle line, the rest are centred on it
+  function restAt(base, x) {
+    const [asc, desc, w] = REST_INK[base].map(v => v * REST_SIZE / 34);
+    const midY = BOTTOM_Y - 4 * HALF;
+    const baseline = base === 4 ? TOP + SP + asc : base === 2 ? midY - desc : midY - (desc - asc) / 2;
+    return `<text class="glyph" x="${(x - w / 2).toFixed(1)}" y="${baseline.toFixed(1)}" font-size="${REST_SIZE}">${REST[base]}</text>`;
+  }
+  const FLAGS = { 0.5: 1, 0.25: 2, 0.125: 3, 0.0625: 4, 0.03125: 5 };
+  const ACC = { 1: '♯', '-1': '♭', 0: '♮' };
+
+  function showNotation() {
+    if (!lastTake) return;
+    const s = settings();
+    const { events, bars } = transcribe(lastTake, s);
+
+    // cut events into pieces at the barlines, then into writable note values (tied together)
+    const pieces = [];   // { bar, at (quarters into the bar), v, midi, tie }
+    events.forEach(e => {
+      let start = e.start, left = e.dur;
+      while (left > 1e-6) {
+        const bar = Math.floor(start / s.barQ + 1e-9);
+        const into = start - bar * s.barQ;
+        const chunk = Math.min(left, s.barQ - into);
+        let at = into;
+        const vals = writeAs(chunk);
+        vals.forEach((v, i) => {
+          pieces.push({ bar, at, v, midi: e.midi, tie: e.midi != null && (i < vals.length - 1 || left - chunk > 1e-6) });
+          at += v;
+        });
+        start += chunk; left -= chunk;
+      }
+    });
+
+    systemsEl.innerHTML = '';
+    const PER_LINE = 3;
+    for (let line = 0; line * PER_LINE < bars; line++) {
+      const firstBar = line * PER_LINE, nBars = Math.min(PER_LINE, bars - firstBar);
+      const svg = newSystemSvg();
+      const x0 = header(svg, s, line === 0);
+      const xEnd = x0 + nBars * BAR_W;
+      fitSystem(svg, x0 + PER_LINE * BAR_W + 8);   // every line the same width, so they stack neatly
+      staffLines(svg, 6, xEnd);
+      let h = `<line class="barline" x1="6" x2="6" y1="${TOP}" y2="${BOTTOM_Y}" />`;
+      for (let b = 1; b <= nBars; b++) {
+        const bx = x0 + b * BAR_W, final = firstBar + b === bars;
+        h += final ? `<line class="barline" x1="${bx - 5}" x2="${bx - 5}" y1="${TOP}" y2="${BOTTOM_Y}" /><line class="barline thick" x1="${bx}" x2="${bx}" y1="${TOP}" y2="${BOTTOM_Y}" />`
+          : `<line class="barline" x1="${bx}" x2="${bx}" y1="${TOP}" y2="${BOTTOM_Y}" />`;
+      }
+      const alt = keyAlters(s.key);
+      const midY = BOTTOM_Y - 4 * HALF;
+      let prevHead = null;   // for ties: { x, y, up }
+      for (let b = firstBar; b < firstBar + nBars; b++) {
+        const bx = x0 + (b - firstBar) * BAR_W;
+        const inBar = pieces.filter(p => p.bar === b);
+        const xAt = at => bx + 16 + at / s.barQ * (BAR_W - 30);
+        const seen = {};   // accidentals so far in this bar: "letter,octave" → alter
+        // a bar with nothing sung: one whole rest in the middle
+        if (inBar.every(p => p.midi == null)) {
+          h += restAt(4, bx + BAR_W / 2);
+          prevHead = null;
+          continue;
+        }
+        // where everything in the bar goes
+        const items = inBar.map(p => {
+          const it = { ...p, x: xAt(p.at), base: baseOf(p.v), dotted: isDotted(p.v) };
+          if (p.midi != null) {
+            it.sp = spell(p.midi, s.key);
+            it.y = yOfStep(it.sp.step, s.clef);
+            it.rel = it.sp.step - bottomStep(s.clef);
+            it.flags = FLAGS[it.base] || 0;
+            it.up = it.rel < 4;                       // stems up below the middle line, down from it
+          }
+          return it;
+        });
+
+        // beams: eighths and shorter sitting side by side inside the same beat share a beam
+        // (the beat is the bottom number's note, or a dotted quarter in 6/8, 9/8, 12/8)
+        const beatQ = s.den === 8 && s.num % 3 === 0 && s.num > 3 ? 1.5 : 4 / s.den;
+        const beamable = it => it && it.midi != null && it.flags > 0;
+        const groups = [];
+        items.forEach((it, i) => {
+          if (!beamable(it)) return;
+          const prev = items[i - 1], beat = Math.floor((it.at + 1e-9) / beatQ);
+          const last = groups[groups.length - 1];
+          if (beamable(prev) && last && last[last.length - 1] === prev && Math.floor((prev.at + 1e-9) / beatQ) === beat) last.push(it);
+          else groups.push([it]);
+        });
+        groups.filter(gr => gr.length > 1).forEach(gr => {
+          const up = gr.reduce((a, it) => a + it.rel, 0) / gr.length < 4;
+          const most = Math.max(...gr.map(it => it.flags));
+          const beamY = up ? Math.min(...gr.map(it => it.y)) - 30 - (most - 1) * 5 : Math.max(...gr.map(it => it.y)) + 30 + (most - 1) * 5;
+          gr.forEach(it => { it.up = up; it.beamY = beamY; it.sx = up ? it.x + 5.9 : it.x - 5.9; });
+          // one beam per level: the first joins the whole group; deeper ones join the notes that need them
+          for (let k = 0; k < most; k++) {
+            const yk = up ? beamY + k * 6 : beamY - k * 6;
+            const band = (x1, x2) => `<polygon class="beam" points="${x1},${yk} ${x2},${yk} ${x2},${yk + (up ? 4 : -4)} ${x1},${yk + (up ? 4 : -4)}" />`;
+            let run = [];
+            const flush = () => {
+              if (run.length > 1) h += band(run[0].sx, run[run.length - 1].sx);
+              else if (run.length === 1) {   // a lone short note gets a little stub, pointing into the group
+                const it = run[0], last = it === gr[gr.length - 1];
+                h += last ? band(it.sx - 8, it.sx) : band(it.sx, it.sx + 8);
+              }
+              run = [];
+            };
+            gr.forEach(it => { if (it.flags > k) run.push(it); else flush(); });
+            flush();
+          }
+        });
+
+        items.forEach(it => {
+          const { x, base, dotted } = it;
+          if (it.midi == null) {
+            h += restAt(base in REST ? base : 0.03125, x);
+            if (dotted) h += `<circle class="dot" cx="${x + 11}" cy="${midY - HALF}" r="1.7" />`;
+            prevHead = null;
+            return;
+          }
+          const { sp, y, rel, up } = it;
+          // accidental, if this letter isn't already sounding that way in this bar
+          const tag = sp.letter + ',' + Math.floor(sp.step / 7);
+          const current = tag in seen ? seen[tag] : alt[sp.letter];
+          if (sp.alter !== current) {
+            h += `<text class="glyph" x="${x - 18}" y="${y + (sp.alter === -1 ? 3 : 5)}" font-size="20">${ACC[sp.alter]}</text>`;
+            seen[tag] = sp.alter;
+          }
+          h += ledgerLinesFor(sp.step, x, s.clef);
+          if (base >= 4) {   // whole notes: open, no stem
+            h += `<ellipse class="head" cx="${x}" cy="${y}" rx="7" ry="4.8" /><ellipse class="hole" cx="${x}" cy="${y}" rx="2.8" ry="4" transform="rotate(-35 ${x} ${y})" />`;
+          } else {
+            h += `<ellipse class="head" cx="${x}" cy="${y}" rx="6.6" ry="4.6" transform="rotate(-20 ${x} ${y})" />`;
+            if (base === 2) h += `<ellipse class="hole" cx="${x}" cy="${y}" rx="4.6" ry="2" transform="rotate(-20 ${x} ${y})" />`;
+            if (it.beamY != null) {   // beamed: the stem runs to the beam
+              h += `<line class="stem" x1="${it.sx}" x2="${it.sx}" y1="${y}" y2="${it.beamY + (up ? 0 : 0)}" />`;
+            } else {
+              const flags = it.flags;
+              const len = 34 + Math.max(0, flags - 2) * 6;
+              const sx = up ? x + 5.9 : x - 5.9, sy = y + (up ? -len : len);
+              h += `<line class="stem" x1="${sx}" x2="${sx}" y1="${y}" y2="${sy}" />`;
+              for (let fl = 0; fl < flags; fl++) {
+                const fy = sy + (up ? fl * 6 : -fl * 6), d = up ? 1 : -1;
+                h += `<path class="flag" d="M${sx} ${fy} c 1 ${7 * d}, 9 ${10 * d}, 7 ${20 * d}" />`;
+              }
+            }
+          }
+          if (dotted) h += `<circle class="dot" cx="${x + 11}" cy="${rel % 2 === 0 ? y - HALF : y}" r="1.7" />`;
+          // a tie from the last piece of this same note
+          if (prevHead) {
+            const ty = (prevHead.up ? Math.max(prevHead.y, y) + 7 : Math.min(prevHead.y, y) - 7);
+            const bend = prevHead.up ? 8 : -8;
+            h += `<path class="tie" d="M${prevHead.x + 6} ${ty} Q ${(prevHead.x + x) / 2} ${ty + bend} ${x - 6} ${ty}" />`;
+          }
+          prevHead = it.tie ? { x, y, up } : null;
+        });
+      }
+      svg.insertAdjacentHTML('beforeend', h);
+      systemsEl.append(svg);
+    }
+    live.svg = null;   // the floating note waits until the next recording
+  }
+
+  /* =====================================================================
+     controls
+     ===================================================================== */
+  document.querySelectorAll('.clef-toggle button').forEach(b => b.addEventListener('click', () => {
+    clef = b.dataset.clef;
+    document.querySelectorAll('.clef-toggle button').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+    lastTake ? showNotation() : drawLive(1, 0);
+  }));
+  [timeSel, keySel, quantSel].forEach(el => el.addEventListener('change', () => (lastTake ? showNotation() : drawLive(1, 0))));
+
+  drawLive(1, 0);
+})();
+</script>
+<script>
+(() => {
+  const root = document.documentElement;
+  const btn = document.querySelector('.theme-toggle');
+  const isDark = () => root.dataset.theme === 'dark';
+  const render = () => {
+    btn.textContent = isDark() ? '☼' : '☾';
+    btn.title = isDark() ? 'Light mode' : 'Dark mode';
+  };
+  btn.addEventListener('click', () => {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
