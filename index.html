@@ -93,6 +93,80 @@
       font-size: 0.75rem;
     }
 
+    .intro a {
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-color: var(--line);
+      text-underline-offset: 3px;
+    }
+
+    .intro a:hover {
+      color: var(--accent);
+      text-decoration-color: currentColor;
+    }
+
+    /* hovering "I" shows a little live window onto hellorebec.ca */
+    .intro {
+      position: relative;   /* the preview drops down from under the whole sentence */
+    }
+
+    .peek {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      left: 0;
+      z-index: 20;
+      width: 320px;
+      height: 200px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f5ede0;
+      box-shadow:
+        0 2px 8px rgba(26, 39, 68, 0.15),
+        0 8px 30px rgba(26, 39, 68, 0.1);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s linear 0.15s;
+      pointer-events: none;
+    }
+
+    /* the real page at laptop size, shrunk to a quarter... */
+    .peek iframe {
+      width: 1280px;
+      height: 800px;
+      border: 0;
+      transform-origin: 0 0;
+      transform: translate(0, 0) scale(0.25);
+      transition: transform 0s linear 0.15s;   /* snap back once hidden */
+    }
+
+    @media (hover: hover) {
+      .me:hover .peek,
+      .me a:focus-visible + .peek {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        transition-delay: 0.1s;
+      }
+
+      /* ...then it zooms in on the name. On hellorebec.ca at 1280px wide,
+         "Rebecca Bonner" is centred at about (912, 112); this puts that
+         point in the middle of the 320 x 200 window at full size. */
+      .me:hover .peek iframe,
+      .me a:focus-visible + .peek iframe {
+        transform: translate(-752px, -12px) scale(1);
+        transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.4s;
+      }
+    }
+
+    @media (hover: hover) and (prefers-reduced-motion: reduce) {
+      .me:hover .peek iframe,
+      .me a:focus-visible + .peek iframe {
+        transition: none;
+      }
+    }
+
     .section-heading {
       margin: 2rem 0 0.5rem;
       font-size: 0.7rem;
@@ -140,6 +214,57 @@
     }
 
     .tools a:hover .name { text-decoration: underline; }
+
+    /* feedback box at the bottom */
+    .feedback {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin-top: 2.5rem;
+      font-size: 0.75rem;
+    }
+
+    #feedback-text {
+      font: inherit;
+      width: 15rem;
+      max-width: 60vw;
+      padding: 0.15rem 0.4rem;
+      color: var(--text);
+      background: var(--field);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+
+    #feedback-text:focus {
+      outline: none;
+      border-color: var(--text);
+    }
+
+    #feedback-send,
+    #feedback-send:focus,
+    #feedback-send:active {
+      font: inherit;
+      margin: 0;
+      padding: 0.15rem 0.55rem;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    #feedback-send:hover {
+      background: var(--field);
+      border-color: var(--text);
+    }
+
+    #feedback-send:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    #feedback-status { color: var(--muted); }
   </style>
 </head>
 <body>
@@ -151,7 +276,7 @@
   </div>
 
   <div class="page">
-    <p class="small intro">I made these tools for myself and my students. Maybe you'll find them useful too.</p>
+    <p class="small intro"><span class="me"><a href="https://hellorebec.ca">I</a><span class="peek" aria-hidden="true"></span></span> made these tools to help myself and my students. Maybe they'll help you too.</p>
 
     <ul class="tools">
       <li><a href="attuner.html"><span class="emoji" aria-hidden="true">🎙️</span><span class="name">Attunement</span></a></li>
@@ -160,8 +285,68 @@
       <li><a href="melody.html"><span class="emoji" aria-hidden="true">🔍</span><span class="name">Melody Search</span></a></li>
       <li><a href="seating.html"><span class="emoji" aria-hidden="true">🪑</span><span class="name">Seating Chart Generator</span></a></li>
     </ul>
+
+    <div class="feedback">
+      <input id="feedback-text" type="text" maxlength="500" placeholder="share feedback" aria-label="Feedback">
+      <button id="feedback-send" type="button">send</button>
+      <span id="feedback-status" role="status" aria-live="polite"></span>
+    </div>
   </div>
 
+<script>
+// load the hellorebec.ca preview only the first time someone hovers "I"
+(() => {
+  const me = document.querySelector('.me');
+  const peek = me.querySelector('.peek');
+  const load = () => {
+    if (peek.firstChild) return;
+    const frame = document.createElement('iframe');
+    frame.src = 'https://hellorebec.ca/';
+    frame.title = 'Preview of hellorebec.ca';
+    frame.tabIndex = -1;
+    frame.setAttribute('sandbox', '');   // look, don't touch: no scripts, no navigation
+    peek.appendChild(frame);
+  };
+  me.addEventListener('mouseenter', load);
+  me.addEventListener('focusin', load);
+})();
+</script>
+<script>
+// feedback → ntfy notification (same topic as the other pages' feedback boxes)
+(() => {
+  const TOPIC = 'rebsite-3f9k2xqp';
+  const box = document.getElementById('feedback-text');
+  const btn = document.getElementById('feedback-send');
+  const status = document.getElementById('feedback-status');
+  const say = msg => { status.textContent = msg; };
+
+  async function send() {
+    const text = box.value.trim();
+    if (!text || btn.disabled) return;
+    btn.disabled = true;
+    say('Sending…');
+    try {
+      const res = await fetch(`https://ntfy.sh/${TOPIC}`, {
+        method: 'POST',
+        headers: { 'Title': 'Good Music feedback', 'Tags': 'memo' },
+        body: text
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      box.value = '';
+      say('thanks :-)');
+    } catch (err) {
+      say("Couldn't send — try again?");
+      console.error('ntfy publish failed:', err);
+    } finally {
+      btn.disabled = false;
+      setTimeout(() => say(''), 4000);
+    }
+  }
+
+  btn.addEventListener('click', send);
+  box.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+})();
+</script>
 <script>
 // light / dark toggle, same as the tool pages
 (() => {
