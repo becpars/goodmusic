@@ -131,14 +131,17 @@
       pointer-events: none;
     }
 
-    /* the real page at laptop size, shrunk to a quarter... */
+    /* the real page at laptop size, shrunk and framed on the name.
+       On hellorebec.ca at 1280px wide, "Rebecca Bonner" is centred at
+       about (912, 112) and is ~166px wide; at 0.65 it fills about a third
+       of the 320 x 200 window. Centred side to side; the top edge of the
+       page stays at the top of the window (the name sits a bit high). */
     .peek iframe {
       width: 1280px;
       height: 800px;
       border: 0;
       transform-origin: 0 0;
-      transform: translate(0, 0) scale(0.25);
-      transition: transform 0s linear 0.15s;   /* snap back once hidden */
+      transform: translate(-433px, 0) scale(0.65);
     }
 
     @media (hover: hover) {
@@ -148,22 +151,6 @@
         visibility: visible;
         transform: none;
         transition-delay: 0.1s;
-      }
-
-      /* ...then it zooms in on the name. On hellorebec.ca at 1280px wide,
-         "Rebecca Bonner" is centred at about (912, 112); this puts that
-         point in the middle of the 320 x 200 window at full size. */
-      .me:hover .peek iframe,
-      .me a:focus-visible + .peek iframe {
-        transform: translate(-752px, -12px) scale(1);
-        transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.4s;
-      }
-    }
-
-    @media (hover: hover) and (prefers-reduced-motion: reduce) {
-      .me:hover .peek iframe,
-      .me a:focus-visible + .peek iframe {
-        transition: none;
       }
     }
 
