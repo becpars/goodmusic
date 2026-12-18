@@ -191,6 +191,7 @@
     }
 
     .tools .emoji {
+      flex-shrink: 0;   /* keep its column when the words wrap on a phone */
       width: 1.5em;
       text-align: center;
     }
@@ -201,6 +202,28 @@
     }
 
     .tools a:hover .name { text-decoration: underline; }
+
+    /* a few words about each tool, just after its name */
+    .tools .desc {
+      margin-left: 0.35rem;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    /* with a mouse, the words only show while hovering that tool;
+       phones can't hover, so there they always show */
+    @media (hover: hover) {
+      .tools .desc {
+        opacity: 0;
+        transition: opacity 0.15s ease;
+      }
+
+      .tools a:hover .desc,
+      .tools a:focus-visible .desc {
+        opacity: 1;
+      }
+    }
 
     /* feedback box at the bottom */
     .feedback {
@@ -266,11 +289,12 @@
     <p class="small intro"><span class="me"><a href="https://hellorebec.ca">I</a><span class="peek" aria-hidden="true"></span></span> made these tools to help myself and my students. Maybe they'll help you too.</p>
 
     <ul class="tools">
-      <li><a href="attuner.html"><span class="emoji" aria-hidden="true">🎙️</span><span class="name">Attunement</span></a></li>
-      <li><a href="accompanist.html"><span class="emoji" aria-hidden="true">🎼</span><span class="name">Accompanist</span></a></li>
-      <li><a href="keyboard.html"><span class="emoji" aria-hidden="true">🎹</span><span class="name">Keyboard</span></a></li>
-      <li><a href="melody.html"><span class="emoji" aria-hidden="true">🔍</span><span class="name">Melody Search</span></a></li>
-      <li><a href="seating.html"><span class="emoji" aria-hidden="true">🪑</span><span class="name">Seating Chart Generator</span></a></li>
+      <li><a href="attuner.html"><span class="emoji" aria-hidden="true">🎙️</span><span class="text"><span class="name">Attunement</span> <span class="desc">sing to a drone</span></span></a></li>
+      <li><a href="accompanist.html"><span class="emoji" aria-hidden="true">🎼</span><span class="text"><span class="name">Accompanist</span> <span class="desc">chords to sing along to</span></span></a></li>
+      <li><a href="https://goodmusic.games"><span class="emoji" aria-hidden="true">🎣</span><span class="text"><span class="name">Note Catcher</span> <span class="desc">staff reading game</span></span></a></li>
+      <li><a href="keyboard.html"><span class="emoji" aria-hidden="true">🎹</span><span class="text"><span class="name">Keyboard</span> <span class="desc">noodle around on one</span></span></a></li>
+      <li><a href="melody.html"><span class="emoji" aria-hidden="true">🔍</span><span class="text"><span class="name">Melody Search</span> <span class="desc">type in the scale degrees</span></span></a></li>
+      <li><a href="seating.html"><span class="emoji" aria-hidden="true">🪑</span><span class="text"><span class="name">Seating Chart Generator</span> <span class="desc">exactly what it sounds like</span></span></a></li>
     </ul>
 
     <div class="feedback">
