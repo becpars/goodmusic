@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Good Music</title>
+  <meta name="description" content="Free little music tools for singers, choirs and anyone curious: a tuner, an accompanist, a keyboard, melody search, a choir seating chart generator and more.">
+  <meta property="og:title" content="Good Music">
+  <meta property="og:description" content="Free little music tools for singers, choirs and anyone curious.">
+  <meta property="og:url" content="https://goodmusic.ca">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://goodmusic.ca/">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Apply a saved light/dark choice before the page paints (shared with the tool pages)
+    try {
+      const saved = localStorage.getItem('theme');
+      if (saved) document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
+  <style>
+    :root {
+      --line: rgba(26, 39, 68, 0.25);
+      --line-soft: rgba(26, 39, 68, 0.1);
+      --field: rgba(255, 255, 255, 0.55);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --text: #b2ab9f;
+      --muted: #7f889c;
+      --bg: #252c3c;
+      --accent: #cfc8bb;
+      --line: rgba(178, 171, 159, 0.25);
+      --line-soft: rgba(178, 171, 159, 0.12);
+      --field: rgba(0, 0, 0, 0.15);
+    }
+
+    body {
+      background: var(--bg);
+      font-family: "IBM Plex Mono", "Courier New", monospace;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .theme-toggle,
+    .theme-toggle:hover,
+    .theme-toggle:focus,
+    .theme-toggle:active {
+      position: absolute;
+      top: 1.6rem;
+      right: 1.5rem;
+      margin: 0;
+      padding: 0.25rem 0.5rem;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .theme-toggle:hover { color: var(--accent); }
+
+    .wrap {
+      position: relative;
+      left: auto;
+      top: auto;
+      transform: none;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 0;
+      text-align: left;
+    }
+
+    .wrap h1 {
+      font-size: 1.2rem;
+      margin: 0;
+    }
+
+    .page {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 0 1.5rem 4rem;
+      font-size: 0.85rem;
+    }
+
+    .intro {
+      margin: 0.25rem 0 2rem;
+      font-size: 0.75rem;
+    }
+
+    .section-heading {
+      margin: 2rem 0 0.5rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .tools {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .tools li {
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .tools a {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      padding: 0.7rem 0.25rem;
+      color: var(--text);
+      text-decoration: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .tools a:hover,
+    .tools a:focus-visible {
+      background: var(--field);
+      outline: none;
+    }
+
+    .tools .emoji {
+      width: 1.5em;
+      text-align: center;
+    }
+
+    .tools .name {
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .tools a:hover .name { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode"></button>
+    <main>
+      <h1>Good Music</h1>
+    </main>
+  </div>
+
+  <div class="page">
+    <p class="small intro">I made these tools for myself and my students. Maybe you'll find them useful too.</p>
+
+    <ul class="tools">
+      <li><a href="attuner.html"><span class="emoji" aria-hidden="true">🎙️</span><span class="name">Attunement</span></a></li>
+      <li><a href="accompanist.html"><span class="emoji" aria-hidden="true">🎼</span><span class="name">Accompanist</span></a></li>
+      <li><a href="keyboard.html"><span class="emoji" aria-hidden="true">🎹</span><span class="name">Keyboard</span></a></li>
+      <li><a href="melody.html"><span class="emoji" aria-hidden="true">🔍</span><span class="name">Melody Search</span></a></li>
+      <li><a href="seating.html"><span class="emoji" aria-hidden="true">🪑</span><span class="name">Seating Chart Generator</span></a></li>
+    </ul>
+  </div>
+
+<script>
+// light / dark toggle, same as the tool pages
+(() => {
+  const root = document.documentElement;
+  const btn = document.querySelector('.theme-toggle');
+  const isDark = () => root.dataset.theme === 'dark';
+  const show = () => {
+    btn.textContent = isDark() ? '☼' : '☾';
+    btn.title = isDark() ? 'Light mode' : 'Dark mode';
+  };
+  btn.addEventListener('click', () => {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+    show();
+  });
+  show();
+})();
+</script>
+</body>
+</html>
